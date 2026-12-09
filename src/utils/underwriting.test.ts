@@ -325,10 +325,10 @@ test('d3 contourDensity correctly generates vector contour thresholds from prope
 
   const mapWidth = 980;
   const mapHeight = 540;
-  const minLat = 24.0;
-  const maxLat = 50.0;
-  const minLng = -125.0;
-  const maxLng = -68.0;
+  const minLat = 18.75;
+  const maxLat = 22.45;
+  const minLng = -160.35;
+  const maxLng = -154.65;
 
   const points = allProps.map((p) => {
     const x = ((p.coordinates.lng - minLng) / (maxLng - minLng)) * (mapWidth - 100) + 50;

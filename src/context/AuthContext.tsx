@@ -165,7 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         propertyId: report.propertyId,
         propertyTitle: report.propertyTitle,
         county: report.titleAudit.summary,
-        state: 'US',
+        state: 'HI',
         legitimacyScore: report.legitimacyScore,
         verdict: report.verdict,
         riskLevel: report.verdict === 'VERIFIED_LEGITIMATE' ? 'Low Risk' : 'Moderate Attention',

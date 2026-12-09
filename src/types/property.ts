@@ -5,15 +5,42 @@ export type DistressType =
   | 'Bank-Owned REO'
   | 'Pre-Foreclosure / Short Sale'
   | 'Probate / Estate Distress'
-  | 'Distressed Value-Add Land';
+  | 'Distressed Value-Add Land'
+  | 'Active MLS Listing';
+
+export type HawaiiIsland =
+  | 'Oahu'
+  | 'Maui'
+  | 'Hawaii Island'
+  | 'Kauai'
+  | 'Molokai'
+  | 'Lanai';
+
+export type LandTenure = 'Fee Simple' | 'Leasehold';
+
+export type MlsPropertyCategory =
+  | 'Single-Family'
+  | 'Condo / Townhouse'
+  | 'Vacant & Ag Land'
+  | 'Multi-Family';
+
+export type MlsListingStatus = 'Active' | 'Open House' | 'In Escrow' | 'Auction';
+
+export type HawaiiImageKey =
+  | 'oahu-hero'
+  | 'oahu-estate'
+  | 'honolulu-condo'
+  | 'maui-estate'
+  | 'kona-farm'
+  | 'kauai-home';
 
 export type ZoningClassification =
-  | 'AG-1 (Exclusive Agricultural)'
-  | 'AG-2 (General Agricultural & Agritourism)'
-  | 'RC (Rural Commercial / Highway)'
-  | 'M-1 (Light Industrial & Storage)'
-  | 'R-R (Rural Residential & Hobby Farm)'
-  | 'MU-R (Mixed-Use Rural)';
+  | 'AG-1 (Restricted Agricultural)'
+  | 'AG-2 (General Agricultural)'
+  | 'A-5a (Hawaii County Ag 5-Acre)'
+  | 'R-5 (Residential District)'
+  | 'R-10 (Estate Residential)'
+  | 'AMX-2 (Apartment Mixed-Use)';
 
 export interface WebCitation {
   title: string;
@@ -39,7 +66,7 @@ export interface BusinessOpportunity {
 export interface FoodCropSuitability {
   cropName: string;
   scientificFamily: string;
-  suitabilityScore: number; // 0 - 100
+  suitabilityScore: number;
   harvestWindow: string;
   estYieldPerAcre: string;
   estGrossRevenuePerAcre: number;
@@ -104,14 +131,14 @@ export interface FinancialMetrics {
   estimatedCapExRehab: number;
   holdingCostsAnnual: number;
   redemptionPeriodMonths: number;
-  statutoryRedemptionInterestRate?: number; // e.g. 18% in Texas or Florida
+  statutoryRedemptionInterestRate?: number;
   grossRentalPotentialAnnual: number;
   netOperatingIncomeProjected: number;
   capRate: number;
   cashOnCashReturn: number;
   irr5Year: number;
   lienToValueRatio: number;
-  equitySpreadDiscount: number; // % discount below ARV
+  equitySpreadDiscount: number;
 }
 
 export interface LandGrantProgram {
@@ -136,6 +163,24 @@ export interface InvestmentProperty {
   county: string;
   state: string;
   zipCode: string;
+  island?: HawaiiIsland;
+  neighborhood?: string;
+  mlsNumber?: string;
+  tmkNumber?: string;
+  tenure?: LandTenure;
+  mlsStatus?: MlsListingStatus;
+  mlsCategory?: MlsPropertyCategory;
+  bedrooms?: number;
+  bathrooms?: number;
+  interiorSqFt?: number;
+  buildingName?: string;
+  monthlyMaintenanceFee?: number;
+  openHouse?: string;
+  viewType?: string;
+  daysOnMarket?: number;
+  listingBrokerage?: string;
+  listingAgent?: string;
+  imageKey?: HawaiiImageKey;
   coordinates: {
     lat: number;
     lng: number;
@@ -146,9 +191,12 @@ export interface InvestmentProperty {
   auctionDate?: string;
   auctionVenue?: string;
   isRedemptionPeriodActive: boolean;
-  propertyType: 'Agricultural Land' | 'Mixed-Use Commercial & Ag' | 'Farmstead with Structures' | 'Rural Industrial' | 'Specialty Orchard / Vineyard' | 'Unimproved Acreage';
-  currentCondition: 'Vacant Land' | 'Distressed Structures' | 'Operational Farm Needs Capital' | 'Abandoned Commercial / Ag Transition';
+  propertyType: 'Agricultural Land' | 'Mixed-Use Commercial & Ag' | 'Farmstead with Structures' | 'Rural Industrial' | 'Specialty Orchard / Vineyard' | 'Unimproved Acreage' | 'Single-Family Residence' | 'Oceanview Condominium';
+  currentCondition: 'Vacant Land' | 'Distressed Structures' | 'Operational Farm Needs Capital' | 'Abandoned Commercial / Ag Transition' | 'Turnkey Residence' | 'Updated Island Estate';
   imageUrl: string;
+  galleryImages?: string[];
+  sourceListingUrl?: string;
+  isLiveMls?: boolean;
   summaryPitch: string;
   soil: SoilProfile;
   suitableCrops: FoodCropSuitability[];
@@ -164,6 +212,11 @@ export interface InvestmentProperty {
 export interface FilterOptions {
   searchQuery: string;
   state: string;
+  island?: string;
+  mlsCategory?: string;
+  tenure?: '' | LandTenure;
+  openHouseOnly?: boolean;
+  minBeds?: number;
   distressTypes: DistressType[];
   cropCategories: string[];
   businessCategories: string[];
@@ -177,7 +230,7 @@ export interface FilterOptions {
   grantCategory?: string;
   minGrantFunding?: number;
   onlyValidated?: boolean;
-  sortBy: 'price-low' | 'price-high' | 'cap-rate-high' | 'acreage-high' | 'arv-discount-high';
+  sortBy: 'price-low' | 'price-high' | 'cap-rate-high' | 'acreage-high' | 'arv-discount-high' | 'newest';
 }
 
 export type LegitimacyVerdict = 'VERIFIED_LEGITIMATE' | 'CONDITIONAL_CAUTION' | 'IRREGULAR_HIGH_RISK';
@@ -205,12 +258,12 @@ export interface PubMedAgronomyCitation {
 }
 
 export interface BioscienceSoilProfile {
-  cationExchangeCapacity: number; // meq/100g (e.g., 18 - 32)
+  cationExchangeCapacity: number;
   soilPhBufferIndex: number;
   npkBioavailability: {
-    nitrogenLevel: string; // e.g., 'Medium-High (42 ppm NO3-N)'
-    phosphorusLevel: string; // e.g., 'Optimal (35 ppm Bray-P1)'
-    potassiumLevel: string; // e.g., 'High (240 ppm exchangeable K)'
+    nitrogenLevel: string;
+    phosphorusLevel: string;
+    potassiumLevel: string;
   };
   micronutrients: {
     zincPpm: number;
@@ -218,7 +271,7 @@ export interface BioscienceSoilProfile {
     manganesePpm: number;
     boronPpm: number;
   };
-  biologicalOrganicActivity: string; // e.g., 'High active carbon, robust vesicular-arbuscular mycorrhizal network'
+  biologicalOrganicActivity: string;
   microbialDiversityRating: 'Exceptional (Forest-Ag Ecotone)' | 'Robust Native Microbial Biome' | 'Moderate (Fallow Restorative)' | 'Requires Inoculant';
   pubChemCompounds: PubChemSoilCompound[];
   pubMedCitations: PubMedAgronomyCitation[];
@@ -227,7 +280,7 @@ export interface BioscienceSoilProfile {
 export interface LegitimacyValidationReport {
   propertyId: string;
   propertyTitle: string;
-  legitimacyScore: number; // 0 - 100
+  legitimacyScore: number;
   verdict: LegitimacyVerdict;
   summaryVerdictText: string;
   titleAudit: {
@@ -287,12 +340,12 @@ export interface ChatMessage {
 export interface CropProjectionInput {
   cropName: string;
   plantedAcres: number;
-  expectedYieldPerAcre: number; // e.g. lbs, bushels, boxes
-  yieldUnit: string; // 'lbs', 'crates', 'bushels', 'tons'
-  pricePerUnit: number; // price received $/unit
-  annualYieldGrowthPct: number; // e.g. 3% maturity compounding
-  annualPriceInflationPct: number; // e.g. 2%
-  annualProductionCostPerAcre: number; // seed, fertilizer, drip irrigation, harvesting
+  expectedYieldPerAcre: number;
+  yieldUnit: string;
+  pricePerUnit: number;
+  annualYieldGrowthPct: number;
+  annualPriceInflationPct: number;
+  annualProductionCostPerAcre: number;
 }
 
 export interface MaintenanceExpenseInput {
@@ -303,7 +356,7 @@ export interface MaintenanceExpenseInput {
   equipmentRepairsAndFuel: number;
   laborAndManagement: number;
   contingencyReserves: number;
-  annualExpenseInflationPct: number; // e.g. 3%
+  annualExpenseInflationPct: number;
 }
 
 export interface CropYearProjection {
@@ -324,15 +377,15 @@ export interface CropYearProjection {
 export interface FiveYearProjectionResult {
   propertyId: string;
   propertyTitle: string;
-  initialInvestmentBasis: number; // purchase price + closing/clearing + initial rehab/prep
-  breakEvenYear: number | null; // e.g. 2.4 or null
+  initialInvestmentBasis: number;
+  breakEvenYear: number | null;
   fiveYearTotalGrossRevenue: number;
   fiveYearTotalMaintenanceExpenses: number;
   fiveYearTotalNetCashFlow: number;
   fiveYearEstimatedTerminalValue: number;
-  fiveYearNetProfit: number; // (Cumulative cash flows + terminal value) - initial investment
-  fiveYearAnnualizedROI: number; // 5-year CAGR/ROI %
-  fiveYearTotalROI: number; // Total net profit / initial investment * 100
+  fiveYearNetProfit: number;
+  fiveYearAnnualizedROI: number;
+  fiveYearTotalROI: number;
   yearByYear: CropYearProjection[];
 }
 
@@ -340,7 +393,24 @@ export interface VerifiedLiveListing {
   id: string;
   title: string;
   sourceUrl: string;
-  sourceDomain: string; // e.g. LandWatch, Lands of America, Crexi, LoopNet, County Auction
+  sourceDomain: string;
+  island?: HawaiiIsland;
+  mlsNumber?: string;
+  tenure?: LandTenure;
+  photoUrl?: string;
+  galleryImages?: string[];
+  address?: string;
+  postalCode?: string;
+  buildingName?: string;
+  mlsCategory?: MlsPropertyCategory;
+  bedrooms?: number;
+  bathrooms?: number;
+  interiorSqFt?: number;
+  openHouse?: string;
+  coordinates?: {
+    lat: number;
+    lng: number;
+  };
   location: {
     city: string;
     county: string;
@@ -360,7 +430,7 @@ export interface VerifiedLiveListing {
   estimatedGrossCropRevenue: number;
   verificationAudit: {
     verifiedByGeminiSearch: boolean;
-    verificationConfidence: number; // 0-100
+    verificationConfidence: number;
     countyDocketMatch: string;
     lastPublicScanTimestamp: string;
     scanSnippet: string;
@@ -368,6 +438,3 @@ export interface VerifiedLiveListing {
   sellerOrAgency: string;
   contactOrDocketRef: string;
 }
-
-
-

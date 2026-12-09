@@ -1,8 +1,16 @@
-import { FilterOptions, InvestmentProperty, LienRecord, SoilProfile } from '../types/property';
+import {
+  FilterOptions,
+  InvestmentProperty,
+  LienRecord,
+  SoilProfile,
+  CropProjectionInput,
+  MaintenanceExpenseInput,
+  CropYearProjection,
+  FiveYearProjectionResult
+} from '../types/property';
 
 /**
  * Calculates Capitalization Rate (Cap Rate)
- * Cap Rate = (Net Operating Income / Total Acquisition Cost) * 100
  */
 export function calculateCapRate(annualNOI: number, totalCost: number): number {
   if (totalCost <= 0) return 0;
@@ -12,7 +20,6 @@ export function calculateCapRate(annualNOI: number, totalCost: number): number {
 
 /**
  * Calculates Cash-on-Cash Return
- * CoC = (Net Annual Pre-Tax Cash Flow / Total Initial Cash Invested) * 100
  */
 export function calculateCashOnCash(
   netAnnualCashFlow: number,
@@ -25,8 +32,6 @@ export function calculateCashOnCash(
 
 /**
  * Calculates Total Senior Surviving Liens
- * Distressed auctions often wipe junior deeds of trust, but super-priority liens
- * (County property taxes, municipal code enforcement) remain attached to the deed.
  */
 export function calculateSurvivingLienExposure(liens: LienRecord[]): {
   survivingTotal: number;
@@ -76,8 +81,7 @@ export function calculateEquitySpread(
 }
 
 /**
- * 70% Rule Maximum Allowable Offer (MAO) adapted for agricultural / commercial distressed property
- * MAO = (ARV * Target LTV) - (Rehab + Lien Clearing Costs)
+ * Maximum Allowable Offer (MAO)
  */
 export function calculateMaxAllowableOffer(
   arv: number,
@@ -117,7 +121,7 @@ export function scoreSoilQuality(soil: SoilProfile): number {
 }
 
 /**
- * Filters and sorts properties based on investor criteria
+ * Filters and sorts Hawaii MLS & investment properties
  */
 export function filterAndSortProperties(
   properties: InvestmentProperty[],
@@ -125,13 +129,19 @@ export function filterAndSortProperties(
 ): InvestmentProperty[] {
   return properties
     .filter((prop) => {
-      // Search query (title, address, county, city, tags, business ideas)
+      // Multi-field HiCentral search: MLS #, TMK, address, building, neighborhood, island, crops, business
       if (filters.searchQuery.trim()) {
         const q = filters.searchQuery.toLowerCase().trim();
         const matchTitle = prop.title.toLowerCase().includes(q);
+        const matchAddress = prop.address.toLowerCase().includes(q);
         const matchCity = prop.city.toLowerCase().includes(q);
         const matchCounty = prop.county.toLowerCase().includes(q);
         const matchState = prop.state.toLowerCase().includes(q);
+        const matchIsland = (prop.island || '').toLowerCase().includes(q);
+        const matchNeighborhood = (prop.neighborhood || '').toLowerCase().includes(q);
+        const matchMls = (prop.mlsNumber || '').toLowerCase().includes(q);
+        const matchTmk = (prop.tmkNumber || prop.parcelIdAPN || '').toLowerCase().includes(q);
+        const matchBuilding = (prop.buildingName || '').toLowerCase().includes(q);
         const matchTags = prop.tags.some((t) => t.toLowerCase().includes(q));
         const matchCrops = prop.suitableCrops.some((c) =>
           c.cropName.toLowerCase().includes(q)
@@ -139,13 +149,53 @@ export function filterAndSortProperties(
         const matchBusiness = prop.businessIdeas.some((b) =>
           b.name.toLowerCase().includes(q) || b.category.toLowerCase().includes(q)
         );
-        if (!matchTitle && !matchCity && !matchCounty && !matchState && !matchTags && !matchCrops && !matchBusiness) {
+
+        if (
+          !matchTitle &&
+          !matchAddress &&
+          !matchCity &&
+          !matchCounty &&
+          !matchState &&
+          !matchIsland &&
+          !matchNeighborhood &&
+          !matchMls &&
+          !matchTmk &&
+          !matchBuilding &&
+          !matchTags &&
+          !matchCrops &&
+          !matchBusiness
+        ) {
           return false;
         }
       }
 
-      // State filter
+      // Island filter (Oahu, Maui, Hawaii Island, Kauai, Molokai, Lanai)
+      if (filters.island && prop.island !== filters.island) {
+        return false;
+      }
+
+      // State filter (legacy compatibility)
       if (filters.state && prop.state !== filters.state) {
+        return false;
+      }
+
+      // MLS Property Category filter
+      if (filters.mlsCategory && prop.mlsCategory !== filters.mlsCategory) {
+        return false;
+      }
+
+      // Tenure filter (Fee Simple vs Leasehold)
+      if (filters.tenure && prop.tenure !== filters.tenure) {
+        return false;
+      }
+
+      // Open House filter
+      if (filters.openHouseOnly && !prop.openHouse && prop.mlsStatus !== 'Open House') {
+        return false;
+      }
+
+      // Minimum Bedrooms
+      if (filters.minBeds && filters.minBeds > 0 && (prop.bedrooms || 0) < filters.minBeds) {
         return false;
       }
 
@@ -186,9 +236,10 @@ export function filterAndSortProperties(
       // Crop category match
       if (filters.cropCategories.length > 0) {
         const hasCropMatch = prop.suitableCrops.some((crop) =>
-          filters.cropCategories.some((cat) =>
-            crop.cropName.toLowerCase().includes(cat.toLowerCase()) ||
-            crop.scientificFamily.toLowerCase().includes(cat.toLowerCase())
+          filters.cropCategories.some(
+            (cat) =>
+              crop.cropName.toLowerCase().includes(cat.toLowerCase()) ||
+              crop.scientificFamily.toLowerCase().includes(cat.toLowerCase())
           )
         );
         if (!hasCropMatch) return false;
@@ -204,9 +255,10 @@ export function filterAndSortProperties(
 
       // Zoning type
       if (filters.zoningTypes.length > 0) {
-        const hasZoningMatch = filters.zoningTypes.some((z) =>
-          prop.zoning.code.toLowerCase().includes(z.toLowerCase()) ||
-          prop.zoning.title.toLowerCase().includes(z.toLowerCase())
+        const hasZoningMatch = filters.zoningTypes.some(
+          (z) =>
+            prop.zoning.code.toLowerCase().includes(z.toLowerCase()) ||
+            prop.zoning.title.toLowerCase().includes(z.toLowerCase())
         );
         if (!hasZoningMatch) return false;
       }
@@ -244,6 +296,8 @@ export function filterAndSortProperties(
     })
     .sort((a, b) => {
       switch (filters.sortBy) {
+        case 'newest':
+          return (a.daysOnMarket ?? 30) - (b.daysOnMarket ?? 30);
         case 'price-low':
           return a.financials.askingOrOpeningBid - b.financials.askingOrOpeningBid;
         case 'price-high':
@@ -260,23 +314,8 @@ export function filterAndSortProperties(
     });
 }
 
-import {
-  CropProjectionInput,
-  MaintenanceExpenseInput,
-  CropYearProjection,
-  FiveYearProjectionResult
-} from '../types/property';
-
 /**
- * Calculates 5-Year Financial Projection incorporating:
- * - Crop yield growth (maturity curve)
- * - Unit market price inflation
- * - Variable crop production expenses
- * - Itemized property & equipment maintenance costs
- * - Inflation escalation on maintenance
- * - Land grant subsidies & capital offsets
- * - Property terminal land appreciation (compounded)
- * - Returns 5-Year CAGR, Total ROI, and Break-Even timeline
+ * Calculates 5-Year Financial Projection incorporating crop yields, maintenance, grants, and appreciation
  */
 export function calculateFiveYearCropROI(
   property: InvestmentProperty,
@@ -285,20 +324,18 @@ export function calculateFiveYearCropROI(
   options?: {
     customPurchaseBid?: number;
     customInitialCapEx?: number;
-    annualLandAppreciationPct?: number; // default 4.5%
-    grantSubsidyAnnualShare?: number; // annual grant drawdown
+    annualLandAppreciationPct?: number;
+    grantSubsidyAnnualShare?: number;
   }
 ): FiveYearProjectionResult {
   const purchasePrice = options?.customPurchaseBid ?? property.financials.askingOrOpeningBid;
   const initialCapEx = options?.customInitialCapEx ?? property.financials.estimatedCapExRehab;
   const { survivingTotal } = calculateSurvivingLienExposure(property.liens);
-  const closingAndClearing = property.financials.estimatedClearingCosts || (survivingTotal + 3500);
+  const closingAndClearing = property.financials.estimatedClearingCosts || survivingTotal + 3500;
 
-  // Total initial cash basis
   const initialInvestmentBasis = Math.max(1, purchasePrice + initialCapEx + closingAndClearing);
-  const landAppreciationRate = (options?.annualLandAppreciationPct ?? 4.5) / 100;
+  const landAppreciationRate = (options?.annualLandAppreciationPct ?? 5.2) / 100;
 
-  // Annual land grant subsidy amortized (e.g., EQIP or CSP over 5 years)
   const totalGrantPool = calculateTotalGrantFunding(property.eligibleLandGrants || []);
   const annualGrantSubsidy = options?.grantSubsidyAnnualShare ?? Math.min(25000, Math.round(totalGrantPool / 5));
 
@@ -308,15 +345,13 @@ export function calculateFiveYearCropROI(
   let fiveYearTotalGrossRevenue = 0;
   let fiveYearTotalMaintenanceExpenses = 0;
 
-  let currentLandValue = property.financials.estimatedARV || (purchasePrice * 1.35);
+  let currentLandValue = property.financials.estimatedARV || purchasePrice * 1.35;
 
   for (let year = 1; year <= 5; year++) {
-    // 1. Calculate Crop Revenue and Direct Production Costs
     let yearGrossCropRev = 0;
     let yearCropProdCosts = 0;
 
     for (const crop of crops) {
-      // Yield increases with maturity up to peak in year 4/5
       const maturityMultiplier = Math.pow(1 + crop.annualYieldGrowthPct / 100, year - 1);
       const priceMultiplier = Math.pow(1 + crop.annualPriceInflationPct / 100, year - 1);
 
@@ -333,7 +368,6 @@ export function calculateFiveYearCropROI(
 
     const cropNetMargin = yearGrossCropRev - yearCropProdCosts;
 
-    // 2. Calculate Itemized Maintenance Costs with Inflation
     const expenseInflation = Math.pow(1 + maintenance.annualExpenseInflationPct / 100, year - 1);
     const baseMaintenanceSum =
       maintenance.propertyTaxesAnnual +
@@ -346,28 +380,22 @@ export function calculateFiveYearCropROI(
 
     const totalMaintenanceCosts = Math.round(baseMaintenanceSum * expenseInflation);
 
-    // 3. Subsidies & Net Operating Income
-    const subsidies = year <= 3 ? annualGrantSubsidy : Math.round(annualGrantSubsidy * 0.5); // Grants front-loaded
+    const subsidies = year <= 3 ? annualGrantSubsidy : Math.round(annualGrantSubsidy * 0.5);
     const netOperatingIncome = Math.round(cropNetMargin - totalMaintenanceCosts + subsidies);
 
-    // Debt service or property holding costs
     const holdingCosts = Math.round((property.financials.holdingCostsAnnual || 4500) * Math.pow(1.02, year - 1));
     const netCashFlow = netOperatingIncome - holdingCosts;
 
     cumulativeCashFlow += netCashFlow;
-
-    // Land Appreciation Terminal Track
     currentLandValue = Math.round(currentLandValue * (1 + landAppreciationRate));
 
-    // Annual ROI on Basis
     const yearRoiPct = Number(((netCashFlow / initialInvestmentBasis) * 100).toFixed(2));
 
-    // Check break-even point
     if (cumulativeCashFlow >= initialInvestmentBasis && breakEvenYear === null) {
       const priorCumulative = cumulativeCashFlow - netCashFlow;
       const deficit = initialInvestmentBasis - priorCumulative;
       const fraction = netCashFlow > 0 ? deficit / netCashFlow : 1;
-      breakEvenYear = Number(((year - 1) + Math.min(0.99, Math.max(0.01, fraction))).toFixed(1));
+      breakEvenYear = Number((year - 1 + Math.min(0.99, Math.max(0.01, fraction))).toFixed(1));
     }
 
     fiveYearTotalGrossRevenue += yearGrossCropRev;
@@ -391,18 +419,15 @@ export function calculateFiveYearCropROI(
 
   const fiveYearTotalNetCashFlow = cumulativeCashFlow;
   const terminalLandEquity = currentLandValue;
-  // Total Net Profit = All Cumulative Cash Flows + Land Value Gain above Basis
   const landGain = terminalLandEquity - purchasePrice;
   const fiveYearNetProfit = fiveYearTotalNetCashFlow + landGain;
 
-  // 5-Year Total ROI % = (Net Profit / Initial Investment Basis) * 100
   const fiveYearTotalROI = Number(((fiveYearNetProfit / initialInvestmentBasis) * 100).toFixed(1));
-
-  // Annualized Compound ROI (CAGR)
   const totalReturnMultiple = (initialInvestmentBasis + fiveYearNetProfit) / initialInvestmentBasis;
-  const fiveYearAnnualizedROI = totalReturnMultiple > 0
-    ? Number(((Math.pow(totalReturnMultiple, 1 / 5) - 1) * 100).toFixed(1))
-    : 0;
+  const fiveYearAnnualizedROI =
+    totalReturnMultiple > 0
+      ? Number(((Math.pow(totalReturnMultiple, 1 / 5) - 1) * 100).toFixed(1))
+      : 0;
 
   return {
     propertyId: property.id,
@@ -424,13 +449,12 @@ export function calculateFiveYearCropROI(
  * Builds sensible default crop inputs from the property's agronomic profile
  */
 export function getDefaultCropInputs(property: InvestmentProperty): CropProjectionInput[] {
+  const effectiveAcres = Math.max(0.5, property.acreage);
   if (property.suitableCrops && property.suitableCrops.length > 0) {
     return property.suitableCrops.slice(0, 3).map((crop, idx) => {
-      // Allocate acreage across top crops
       const share = idx === 0 ? 0.6 : idx === 1 ? 0.25 : 0.15;
-      const plantedAcres = Math.max(1, Math.round(property.acreage * share * 10) / 10);
+      const plantedAcres = Math.max(0.5, Math.round(effectiveAcres * share * 10) / 10);
 
-      // Parse yield string if formatted like "14,000 lbs / acre" or "450 bushels / acre"
       const numMatch = crop.estYieldPerAcre.replace(/,/g, '').match(/\d+/);
       const expectedYield = numMatch ? parseInt(numMatch[0], 10) : 8000;
       const isLbs = crop.estYieldPerAcre.toLowerCase().includes('lb');
@@ -457,14 +481,13 @@ export function getDefaultCropInputs(property: InvestmentProperty): CropProjecti
     });
   }
 
-  // Fallback default
   return [
     {
-      cropName: 'Organic Specialty Crop',
-      plantedAcres: Math.max(2, Math.round(property.acreage * 0.7)),
-      expectedYieldPerAcre: 9500,
+      cropName: 'Hawaiian Estate Coffee & Tropical Fruit',
+      plantedAcres: Math.max(1, Math.round(effectiveAcres * 0.7)),
+      expectedYieldPerAcre: 3200,
       yieldUnit: 'lbs',
-      pricePerUnit: 2.85,
+      pricePerUnit: 8.5,
       annualYieldGrowthPct: 4.5,
       annualPriceInflationPct: 2.5,
       annualProductionCostPerAcre: 5200
@@ -473,19 +496,20 @@ export function getDefaultCropInputs(property: InvestmentProperty): CropProjecti
 }
 
 /**
- * Builds sensible default maintenance inputs from property scale and type
+ * Builds sensible default maintenance inputs for Hawaii real estate & ag parcels
  */
 export function getDefaultMaintenanceInputs(property: InvestmentProperty): MaintenanceExpenseInput {
-  const acres = property.acreage;
+  const acres = Math.max(0.5, property.acreage);
   const price = property.financials.askingOrOpeningBid;
 
-  const propertyTaxes = Math.round(price * 0.012); // ~1.2% effective ag rate
-  const insurance = Math.round(Math.max(1200, acres * 85));
-  const waterPumping = Math.round(Math.max(1500, acres * 140));
-  const soilAmendment = Math.round(Math.max(1800, acres * 120));
-  const equipmentFuel = Math.round(Math.max(2200, acres * 160));
-  const labor = Math.round(Math.max(4000, acres * 350));
-  const reserves = Math.round(Math.max(1000, acres * 60));
+  // Hawaii has the lowest residential/ag property tax rates in the US (~0.35% - 0.6%)
+  const propertyTaxes = Math.round(price * 0.0045);
+  const insurance = Math.round(Math.max(1600, acres * 95));
+  const waterPumping = Math.round(Math.max(1400, acres * 130));
+  const soilAmendment = Math.round(Math.max(1500, acres * 115));
+  const equipmentFuel = Math.round(Math.max(1800, acres * 140));
+  const labor = Math.round(Math.max(3800, acres * 320));
+  const reserves = Math.round(Math.max(1200, acres * 75));
 
   return {
     propertyTaxesAnnual: propertyTaxes,
@@ -498,4 +522,3 @@ export function getDefaultMaintenanceInputs(property: InvestmentProperty): Maint
     annualExpenseInflationPct: 3.0
   };
 }
-

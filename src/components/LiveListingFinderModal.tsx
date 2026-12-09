@@ -2,27 +2,19 @@ import React, { useState, useEffect } from 'react';
 import {
   Search,
   Globe,
-  Radio,
   ExternalLink,
   ShieldCheck,
   MapPin,
   Sprout,
   Gavel,
-  DollarSign,
   TrendingUp,
-  Clock,
-  Filter,
-  CheckCircle2,
   AlertCircle,
-  Loader2,
-  Calendar,
-  Layers,
-  Sparkles,
   RefreshCw,
   X,
-  FileCheck
+  Camera
 } from 'lucide-react';
 import { VerifiedLiveListing } from '../types/property';
+import { getFallbackHawaiiImage } from '../utils/hawaiiImages';
 
 interface LiveListingFinderModalProps {
   isOpen: boolean;
@@ -40,28 +32,23 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
   const [deepScanSources, setDeepScanSources] = useState<{ title: string; url: string }[]>([]);
   const [scannedAt, setScannedAt] = useState<string>('');
 
-  // Search parameters
-  const [selectedState, setSelectedState] = useState<string>('');
+  // Hawaii-only search parameters
+  const [selectedIsland, setSelectedIsland] = useState<string>('');
   const [distressFilter, setDistressFilter] = useState<string>('');
   const [cropKeyword, setCropKeyword] = useState<string>('');
-  const [minAcres, setMinAcres] = useState<number>(5);
-  const [maxPrice, setMaxPrice] = useState<number>(1500000);
 
-  // Active inspected listing
-  const [activeListing, setActiveListing] = useState<VerifiedLiveListing | null>(null);
-
-  const fetchLiveListings = async () => {
+  const fetchLiveListings = async (forceRefresh = false) => {
     setIsLoading(true);
     try {
       const response = await fetch('/api/live-listings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          state: selectedState,
+          island: selectedIsland,
+          state: 'HI',
           distressType: distressFilter,
-          minAcreage: minAcres,
-          maxPrice: maxPrice,
-          cropKeyword: cropKeyword.trim()
+          cropKeyword: cropKeyword.trim(),
+          forceRefresh
         })
       });
       const data = await response.json();
@@ -71,7 +58,7 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
         setScannedAt(data.scannedAt || new Date().toISOString());
       }
     } catch (err) {
-      console.error('Failed to scan live listings:', err);
+      console.error('Failed to scan live Hawaii listings:', err);
     } finally {
       setIsLoading(false);
     }
@@ -86,106 +73,105 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white border border-amber-200 rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-xs">
+      <div className="bg-white border border-slate-200 rounded-md w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-800">
         {/* Top Header Bar */}
-        <div className="px-6 py-4 bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-between gap-4">
+        <div className="px-6 py-4 bg-[#003B73] text-white flex items-center justify-between gap-4 border-b border-[#002850]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
-              <Globe className="w-6 h-6 text-amber-200 animate-pulse" />
+            <div className="w-9 h-9 rounded bg-white/15 flex items-center justify-center border border-white/20">
+              <Globe className="w-5 h-5 text-sky-200" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-black tracking-tight">Verified Live Listing Finder</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-400 text-slate-950 flex items-center gap-1">
-                  <Radio className="w-2.5 h-2.5 text-slate-950 animate-ping" />
-                  Deep Internet Scanning
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-lg font-extrabold tracking-tight text-white">
+                  Live Hawaii MLS &amp; Circuit Court Scanner
+                </h3>
+                <span className="text-[11px] font-semibold text-sky-200 border-l border-white/25 pl-2.5">
+                  Verified Hawaii Public Records
                 </span>
               </div>
-              <p className="text-xs text-amber-100">
-                Scans county dockets, LandWatch, Crexi &amp; court commissioners with Gemini Search Grounding
+              <p className="text-xs text-sky-100/90 mt-0.5">
+                Scans Hawaii Circuit Court commissioner notices, Bureau of Conveyances dockets, and verified MLS feeds across all Hawaiian Islands.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <button
-              onClick={fetchLiveListings}
+              onClick={() => fetchLiveListings(true)}
               disabled={isLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/20 transition cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-              <span>{isLoading ? 'Scanning Internet...' : 'Rescan Web'}</span>
+              <span>{isLoading ? 'Scanning...' : 'Rescan Hawaii'}</span>
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer"
+              aria-label="Close scanner"
+              className="p-2 rounded bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="px-6 py-3 bg-amber-50/60 border-b border-amber-200/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="px-6 py-3 bg-[#F4F6F9] border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* State filter */}
             <select
-              value={selectedState}
-              onChange={(e) => setSelectedState(e.target.value)}
-              className="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
+              value={selectedIsland}
+              onChange={(e) => setSelectedIsland(e.target.value)}
+              className="bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-[#004C97] focus:outline-none"
             >
-              <option value="">All Agronomic States</option>
-              <option value="FL">Florida (Tropical Redland &amp; Citrus)</option>
-              <option value="HI">Hawaii (Kona Coffee &amp; Cacao)</option>
-              <option value="CA">California (Salinas &amp; Wine Country)</option>
-              <option value="TX">Texas (Hill Country &amp; Rio Grande)</option>
-              <option value="WA">Washington (Yakima Valley Orchards)</option>
-              <option value="GA">Georgia (Pecan &amp; Peach Belts)</option>
+              <option value="">All Hawaiian Islands</option>
+              <option value="Oahu">Oahu (Honolulu County)</option>
+              <option value="Hawaii Island">Hawaii Island (Big Island)</option>
+              <option value="Maui">Maui (Maui County)</option>
+              <option value="Kauai">Kauai (Kauai County)</option>
+              <option value="Molokai">Molokai (Maui County)</option>
+              <option value="Lanai">Lanai (Maui County)</option>
             </select>
 
-            {/* Distress Type */}
             <select
               value={distressFilter}
               onChange={(e) => setDistressFilter(e.target.value)}
-              className="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
+              className="bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-[#004C97] focus:outline-none"
             >
-              <option value="">All Distress Channels</option>
-              <option value="Sheriff Foreclosure">Sheriff Foreclosure Auctions</option>
-              <option value="Tax Deed">Tax Deed Sales</option>
-              <option value="Pre-Foreclosure">Pre-Foreclosure / Short Sales</option>
-              <option value="Bank-Owned REO">Bank-Owned REO</option>
-              <option value="Tax Lien">Tax Lien Certificates</option>
+              <option value="">All Property Types</option>
+              <option value="Single-Family">Single-Family Homes</option>
+              <option value="Condo">Condos &amp; Townhomes</option>
+              <option value="Vacant">Vacant &amp; Agricultural Land</option>
+              <option value="Multi-Family">Multi-Family / Income</option>
             </select>
 
-            {/* Crop Keyword */}
             <div className="relative">
               <input
                 type="text"
-                placeholder="Target crop (e.g., Avocado, Coffee)..."
+                placeholder="City, neighborhood, MLS #, or crop..."
                 value={cropKeyword}
                 onChange={(e) => setCropKeyword(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && fetchLiveListings()}
-                className="bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-1.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-rose-500 focus:outline-hidden w-56"
+                onKeyDown={(e) => e.key === 'Enter' && fetchLiveListings(false)}
+                className="bg-white border border-slate-300 rounded pl-8 pr-3 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#004C97] focus:outline-none w-64"
               />
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
             </div>
 
             <button
-              onClick={fetchLiveListings}
-              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-700 hover:to-rose-700 text-white font-extrabold text-xs shadow-xs transition cursor-pointer"
+              onClick={() => fetchLiveListings(false)}
+              className="px-4 py-1.5 rounded bg-[#004C97] hover:bg-[#003B73] text-white font-bold text-xs transition cursor-pointer"
             >
-              Scan Listings
+              Scan Hawaii Records
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-slate-600 font-mono text-[11px]">
-            <span>Verified Found: <strong className="text-rose-700">{listings.length}</strong></span>
+          <div className="flex items-center gap-2 text-slate-600 font-mono text-[11px] tabular-nums">
+            <span>
+              Verified Hawaii Listings: <strong className="text-[#003B73]">{listings.length}</strong>
+            </span>
             {deepScanSources.length > 0 && (
               <>
-                <span>•</span>
-                <span className="text-purple-700 font-bold flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-purple-600" />
+                <span className="text-slate-300">·</span>
+                <span className="text-[#004C97] font-semibold">
                   {deepScanSources.length} Grounded Sources
                 </span>
               </>
@@ -193,13 +179,10 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
           </div>
         </div>
 
-        {/* Internet Grounding Crawl Breadcrumb (if active sources returned) */}
+        {/* Grounded Sources Bar */}
         {deepScanSources.length > 0 && (
-          <div className="px-6 py-2 bg-purple-50/80 border-b border-purple-200/60 flex items-center gap-2 overflow-x-auto text-[11px] text-purple-900">
-            <span className="font-bold flex items-center gap-1 shrink-0">
-              <Globe className="w-3 h-3 text-purple-600" />
-              Grounded Web Citations:
-            </span>
+          <div className="px-6 py-2 bg-sky-50/70 border-b border-slate-200 flex items-center gap-2.5 overflow-x-auto text-[11px] text-slate-700">
+            <span className="font-bold text-[#003B73] shrink-0">Grounded Hawaii Sources:</span>
             <div className="flex items-center gap-2 flex-nowrap">
               {deepScanSources.slice(0, 4).map((source, idx) => (
                 <a
@@ -207,7 +190,7 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2 py-0.5 rounded-md bg-white border border-purple-200 hover:border-purple-400 text-purple-800 font-semibold truncate max-w-xs flex items-center gap-1 shadow-2xs"
+                  className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:border-[#004C97] text-[#004C97] font-medium truncate max-w-xs flex items-center gap-1"
                 >
                   <span className="truncate">{source.title}</span>
                   <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-70" />
@@ -218,25 +201,25 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
         )}
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-6 bg-[#F4F6F9]">
           {isLoading ? (
             <div className="py-20 flex flex-col items-center justify-center text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-white animate-spin">
-                <RefreshCw className="w-6 h-6" />
+              <div className="w-11 h-11 rounded bg-[#003B73] flex items-center justify-center text-white">
+                <RefreshCw className="w-5 h-5 animate-spin" />
               </div>
-              <h4 className="text-base font-black text-slate-800">
-                Executing Deep Internet Real Estate Scan...
+              <h4 className="text-base font-bold text-slate-900">
+                Scanning Hawaii Circuit Court &amp; MLS Feeds...
               </h4>
               <p className="text-xs text-slate-500 max-w-md">
-                Verifying live auction listings, cross-referencing public court dockets, water rights, and soil records with Google Search Grounding.
+                Verifying active Hawaii commissioner foreclosure notices, county TMK tax rolls, Board of Water Supply meters, and NRCS volcanic soil ratings.
               </p>
             </div>
           ) : listings.length === 0 ? (
-            <div className="py-16 text-center space-y-3">
-              <AlertCircle className="w-10 h-10 text-amber-500 mx-auto" />
-              <h4 className="text-base font-bold text-slate-800">No matching live listings found</h4>
+            <div className="py-16 text-center space-y-3 bg-white border border-slate-200 rounded-md p-8">
+              <AlertCircle className="w-9 h-9 text-slate-400 mx-auto" />
+              <h4 className="text-base font-bold text-slate-800">No matching live Hawaii listings found</h4>
               <p className="text-xs text-slate-500">
-                Try widening your search filters or resetting to view all active auction parcels.
+                Try selecting All Hawaiian Islands or clearing the crop keyword filter.
               </p>
             </div>
           ) : (
@@ -245,100 +228,147 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
                 const discountPct = Math.round(
                   ((item.estimatedMarketValue - item.askingOrOpeningBid) / item.estimatedMarketValue) * 100
                 );
+                const fallbackImg = getFallbackHawaiiImage({
+                  island: (item.island as any) || 'Oahu',
+                  mlsCategory: item.mlsCategory || 'Single-Family',
+                  propertyType: item.mlsCategory === 'Vacant & Ag Land' ? 'Agricultural Land' : 'Single-Family Residence'
+                });
+                const cardPhoto = item.photoUrl || fallbackImg;
+                const photoCount = item.galleryImages?.length || 1;
 
                 return (
                   <div
                     key={item.id}
-                    className="bg-white border border-amber-200/90 hover:border-rose-400 rounded-3xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 group"
+                    className="bg-white border border-slate-200 hover:border-[#004C97] rounded-md overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
                   >
                     <div>
-                      {/* Top Badges */}
-                      <div className="flex items-center justify-between gap-2 pb-2">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-900 border border-rose-300 flex items-center gap-1">
-                          <Gavel className="w-3 h-3 text-rose-700" />
-                          {item.distressType}
-                        </span>
-
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          {item.verificationAudit.verificationConfidence}% Verified
-                        </span>
+                      {/* Actual Live MLS Property Photo */}
+                      <div className="relative aspect-[4/3] w-full bg-slate-200 overflow-hidden">
+                        <img
+                          src={cardPhoto}
+                          alt={item.title}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== fallbackImg) {
+                              e.currentTarget.src = fallbackImg;
+                            }
+                          }}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/80 to-transparent" />
+                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-semibold text-white">
+                          <span className="truncate font-mono">
+                            MLS #{item.mlsNumber || 'LIVE'} · {item.island || 'Hawaii'}
+                          </span>
+                          {photoCount > 1 && (
+                            <span className="inline-flex items-center gap-1 font-mono tabular-nums shrink-0 ml-2">
+                              <Camera className="w-3 h-3 text-sky-200" />
+                              {photoCount}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
-                      {/* Location & Title */}
-                      <div className="space-y-1 mt-1">
-                        <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-800">
-                          <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span>
-                            {item.location.city}, {item.location.county}, {item.location.state}
+                      <div className="p-4">
+                        {/* Metadata Header (unboxed) */}
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 text-[11px]">
+                          <span className="font-bold text-[#003B73] flex items-center gap-1 uppercase tracking-wide truncate">
+                            <Gavel className="w-3 h-3 text-[#004C97] shrink-0" />
+                            <span className="truncate">{item.mlsCategory || item.distressType}</span>
+                          </span>
+                          <span className="font-semibold text-emerald-700 flex items-center gap-1 font-mono tabular-nums shrink-0">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            {item.verificationAudit.verificationConfidence}% Live
                           </span>
                         </div>
-                        <h4 className="font-black text-slate-900 text-sm leading-snug group-hover:text-rose-700 transition">
-                          {item.title}
-                        </h4>
-                      </div>
 
-                      {/* Financial Pricing Matrix */}
-                      <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200 mt-3 text-center">
-                        <div>
-                          <div className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
-                            Opening Bid
+                        {/* Location & Title */}
+                        <div className="space-y-1 mt-2.5">
+                          <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                            <MapPin className="w-3.5 h-3.5 text-[#004C97] shrink-0" />
+                            <span className="truncate">
+                              {item.location.city}, {item.location.county}, HI
+                            </span>
                           </div>
-                          <div className="text-sm font-black font-mono text-slate-900">
-                            ${item.askingOrOpeningBid.toLocaleString()}
+                          <h4 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
+                            {item.title}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-x-2 text-[11px] font-semibold text-slate-700 tabular-nums">
+                            {item.bedrooms ? <span>{item.bedrooms} Bd</span> : null}
+                            {item.bedrooms ? <span className="text-slate-300">·</span> : null}
+                            {item.bathrooms ? <span>{item.bathrooms} Ba</span> : null}
+                            {item.bathrooms ? <span className="text-slate-300">·</span> : null}
+                            {item.interiorSqFt ? (
+                              <>
+                                <span>{item.interiorSqFt.toLocaleString()} SqFt</span>
+                                <span className="text-slate-300">·</span>
+                              </>
+                            ) : null}
+                            <span>{item.acreage} Ac</span>
+                          </div>
+                        </div>
+
+                        {/* Financial Pricing Matrix */}
+                        <div className="grid grid-cols-3 gap-2 bg-[#F4F6F9] p-2.5 rounded border border-slate-200 mt-3 text-center">
+                          <div>
+                            <div className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                              List Price
+                            </div>
+                            <div className="text-xs font-extrabold font-mono text-slate-900 tabular-nums mt-0.5">
+                              ${item.askingOrOpeningBid.toLocaleString()}
+                            </div>
+                          </div>
+
+                          <div className="border-x border-slate-200 px-1">
+                            <div className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                              Est. Value
+                            </div>
+                            <div className="text-xs font-semibold font-mono text-slate-500 tabular-nums mt-0.5">
+                              ${item.estimatedMarketValue.toLocaleString()}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="text-[9px] font-bold text-emerald-800 uppercase tracking-wider">
+                              Upside
+                            </div>
+                            <div className="text-xs font-extrabold font-mono text-emerald-700 tabular-nums mt-0.5">
+                              {discountPct}%
+                            </div>
                           </div>
                         </div>
 
-                        <div>
-                          <div className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
-                            Est. Value
+                        {/* Agronomic & Docket Details */}
+                        <div className="mt-3 space-y-2 text-xs">
+                          <div className="flex items-center gap-1.5 text-slate-700">
+                            <Sprout className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                            <span className="font-bold text-slate-800">Top Crop:</span>
+                            <span className="truncate">{item.topRecommendedCrop}</span>
                           </div>
-                          <div className="text-sm font-bold font-mono text-slate-500 line-through">
-                            ${item.estimatedMarketValue.toLocaleString()}
+
+                          <div className="text-[11px] text-slate-600 bg-sky-50/50 p-2 rounded border border-sky-200/70">
+                            <span className="font-mono text-[10px] text-[#004C97] font-semibold block truncate">
+                              {item.verificationAudit.countyDocketMatch}
+                            </span>
+                            <span className="text-slate-600 text-[10px] mt-0.5 block">
+                              {item.verificationAudit.scanSnippet}
+                            </span>
                           </div>
-                        </div>
-
-                        <div>
-                          <div className="text-[9px] font-bold text-emerald-800 uppercase tracking-wider">
-                            Spread
-                          </div>
-                          <div className="text-sm font-black font-mono text-emerald-700">
-                            {discountPct}% OFF
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Agronomic Details */}
-                      <div className="mt-3 space-y-2 text-xs">
-                        <div className="flex items-center gap-1.5 text-slate-700">
-                          <Sprout className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span className="font-bold text-emerald-900">Top Crop:</span>
-                          <span className="truncate">{item.topRecommendedCrop}</span>
-                        </div>
-
-                        <div className="text-[11px] text-slate-600 bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/50">
-                          <span className="font-bold text-amber-900 block mb-0.5">Water &amp; Irrigation:</span>
-                          <span>{item.waterRightsOrIrrigation}</span>
-                        </div>
-
-                        <div className="text-[11px] text-slate-600 bg-teal-50/60 p-2.5 rounded-xl border border-teal-200/50">
-                          <span className="font-bold text-teal-900 block mb-0.5">Court Docket / Verification Match:</span>
-                          <span className="font-mono text-[10px] text-teal-800 block">{item.verificationAudit.countyDocketMatch}</span>
-                          <span className="text-slate-500 text-[10px] italic mt-0.5 block">{item.verificationAudit.scanSnippet}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Footer Actions */}
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
                       <a
                         href={item.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center gap-1"
+                        className="text-xs font-semibold text-[#004C97] hover:underline flex items-center gap-1 truncate"
                       >
-                        <span>{item.sourceDomain}</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <span className="truncate">View Live Listing</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
 
                       {onSelectListingForAnalysis && (
@@ -347,7 +377,7 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
                             onSelectListingForAnalysis(item);
                             onClose();
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-xs shadow-xs transition cursor-pointer flex items-center gap-1"
+                          className="px-3 py-1.5 rounded bg-[#004C97] hover:bg-[#003B73] text-white font-bold text-xs transition cursor-pointer flex items-center gap-1 shrink-0"
                         >
                           <TrendingUp className="w-3.5 h-3.5" />
                           <span>Underwrite 5-Yr ROI</span>
@@ -361,14 +391,13 @@ export const LiveListingFinderModal: React.FC<LiveListingFinderModalProps> = ({
           )}
         </div>
 
-        {/* Modal Footer Note */}
-        <div className="px-6 py-3 bg-slate-50 border-t border-amber-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Real-time public record sync active. Citations grounded via Google Search API.</span>
-          </div>
-          <span className="font-mono text-[11px]">
-            Scan executed: {new Date(scannedAt || Date.now()).toLocaleTimeString()}
+        {/* Footer */}
+        <div className="px-6 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+          <span>
+            Hawaii Bureau of Conveyances, Circuit Court foreclosures &amp; MLS public records.
+          </span>
+          <span className="font-mono text-[11px] tabular-nums">
+            Last scan: {new Date(scannedAt || Date.now()).toLocaleTimeString()}
           </span>
         </div>
       </div>

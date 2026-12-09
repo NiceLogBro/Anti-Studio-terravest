@@ -1,680 +1,568 @@
 import {
   InvestmentProperty,
   DistressType,
-  SoilProfile,
-  FoodCropSuitability,
   BusinessOpportunity,
-  ZoningDetails,
-  LienRecord,
-  LandGrantProgram
+  LandGrantProgram,
+  HawaiiIsland,
+  MlsPropertyCategory,
+  LandTenure,
+  MlsListingStatus,
+  HawaiiImageKey
 } from '../types/property';
 import { INITIAL_PROPERTIES } from '../data/mockProperties';
 
-interface RegionArchetype {
-  state: string;
+interface HawaiiDistrictArchetype {
+  island: HawaiiIsland;
+  county: string;
   regionName: string;
-  counties: string[];
+  tmkPrefix: string;
+  zipCodes: string[];
   cities: string[];
-  soilSeriesList: Array<{ name: string; taxonomy: string; texture: string; ph: [number, number]; zone: string; drainage: 'Well Drained' | 'Moderately Well Drained' | 'Excessively Drained' | 'Somewhat Poorly Drained'; rainfall: number; rating: 'Prime Farmland' | 'Farmland of Statewide Importance' | 'Prime if Irrigated' }>;
-  cropArchetypes: Array<{ name: string; family: string; yield: string; rev: number; water: 'Low - Moderate' | 'Moderate (Drip)' | 'High (Irrigation Mandated)' | 'Very Low (Dryland)'; ph: string; notes: string }>;
-  businessArchetypes: Array<{ name: string; category: BusinessOpportunity['category']; capex: number; noi: number; why: string; hurdle: string; citeTitle: string }>;
-  zoningArchetypes: Array<{ code: string; title: string; permitted: string[]; conditional: string[] }>;
+  neighborhoods: string[];
+  streets: string[];
+  condoBuildings: string[];
+  brokerages: string[];
+  agents: string[];
+  views: string[];
+  latRange: [number, number];
+  lngRange: [number, number];
+  soilSeriesList: Array<{
+    name: string;
+    taxonomy: string;
+    texture: string;
+    ph: [number, number];
+    zone: string;
+    drainage: 'Well Drained' | 'Moderately Well Drained' | 'Excessively Drained' | 'Somewhat Poorly Drained';
+    rainfall: number;
+    rating: 'Prime Farmland' | 'Farmland of Statewide Importance' | 'Prime if Irrigated';
+  }>;
+  cropArchetypes: Array<{
+    name: string;
+    family: string;
+    yield: string;
+    rev: number;
+    water: 'Low - Moderate' | 'Moderate (Drip)' | 'High (Irrigation Mandated)' | 'Very Low (Dryland)';
+    ph: string;
+    notes: string;
+  }>;
+  businessArchetypes: Array<{
+    name: string;
+    category: BusinessOpportunity['category'];
+    capex: number;
+    noi: number;
+    why: string;
+    hurdle: string;
+    citeTitle: string;
+  }>;
+  zoningArchetypes: Array<{
+    code: string;
+    title: string;
+    permitted: string[];
+    conditional: string[];
+  }>;
   distressTypes: DistressType[];
-  imageUrls: string[];
+  imageKeys: HawaiiImageKey[];
 }
 
-const REGIONAL_ARCHETYPES: RegionArchetype[] = [
-  // 1. Tropical South Florida & Redland Agricultural District
+const HAWAII_DISTRICTS: HawaiiDistrictArchetype[] = [
+  // 1. Oahu — Metro Honolulu, East Oahu & Windward (HiCentral Core)
   {
-    state: 'FL',
-    regionName: 'South Florida / Redland Tropical Belt',
-    counties: ['Miami-Dade County', 'Monroe County', 'Collier County', 'Palm Beach County', 'Hendry County'],
-    cities: ['Homestead', 'Redland', 'Florida City', 'Immokalee', 'Loxahatchee', 'Clewiston'],
+    island: 'Oahu',
+    county: 'Honolulu County',
+    regionName: 'Oahu — Metro Honolulu & Windward',
+    tmkPrefix: '1-3',
+    zipCodes: ['96816', '96814', '96815', '96825', '96734', '96744', '96821'],
+    cities: ['Honolulu', 'Kailua', 'Kaneohe', 'Hawaii Kai', 'Aina Haina'],
+    neighborhoods: ['Diamond Head', 'Kahala', 'Kakaako', 'Waikiki', 'Kailua', 'Kaneohe', 'Hawaii Kai', 'Manoa', 'Kapolei'],
+    streets: ['Kalanianaole Hwy', 'Ala Moana Blvd', 'Kailua Road', 'Kamehameha Hwy', 'Diamond Head Rd', 'Lunalilo Home Rd', 'Kapiolani Blvd'],
+    condoBuildings: ['Park Lane Ala Moana', 'Waiea at Ward Village', 'Hokua at 1288 Ala Moana', 'Koa Ridge Terraces', 'One Waterfront Towers', 'Yacht Harbor Towers'],
+    brokerages: ['Locations LLC', 'Coldwell Banker Realty Honolulu', 'Compass Hawaii', 'Hawaii Life Real Estate Brokers', 'Corcoran Pacific Properties'],
+    agents: ['Kanoa Kalama (RS-81422)', 'Leilani Tanaka (RB-21894)', 'Alana Choy (RS-82104)', 'Keoni Akana (RB-22410)', 'Malia Lum (RS-80411)'],
+    views: ['Ocean, Diamond Head', 'Koolau Mountain, Bay', 'Coastline, Sunset', 'Marina, Ocean', 'Garden, Mountain'],
+    latRange: [21.265, 21.445],
+    lngRange: [-157.91, -157.70],
     soilSeriesList: [
       {
-        name: 'Krome Very Gravelly Loam',
-        taxonomy: 'Loamy-skeletal, carbonatic, hyperthermic Lithic Udorthents',
-        texture: 'Oolitic limestone gravel with organic humus matrix, ideal for tropical tree root anchorage',
-        ph: [7.5, 8.4],
-        zone: '10b',
+        name: 'Waialua Silty Clay',
+        taxonomy: 'Very-fine, kaolinitic, isohyperthermic Pachic Haplustolls',
+        texture: 'Deep alluvial Oahu volcanic clay loam with strong water retention and potassium reserves',
+        ph: [6.2, 7.2],
+        zone: '12a',
         drainage: 'Well Drained',
-        rainfall: 62.0,
-        rating: 'Prime if Irrigated'
+        rainfall: 38.0,
+        rating: 'Prime Farmland'
       },
       {
-        name: 'Margate Fine Sand',
-        taxonomy: 'Siliceous, hyperthermic Mollic Psammaquents',
-        texture: 'Deep sandy alluvium with high organic sub-horizon over limestone bedrock',
-        ph: [6.8, 7.6],
-        zone: '10b',
-        drainage: 'Moderately Well Drained',
-        rainfall: 58.5,
+        name: 'Kaneohe Silty Clay',
+        taxonomy: 'Very-fine, ferruginous, isohyperthermic Humic Hapludox',
+        texture: 'Lush Windward volcanic oxisol ideal for tropical fruit trees, cacao, and botanicals',
+        ph: [5.5, 6.3],
+        zone: '11b',
+        drainage: 'Well Drained',
+        rainfall: 66.0,
+        rating: 'Farmland of Statewide Importance'
+      }
+    ],
+    cropArchetypes: [
+      {
+        name: 'Oahu Rapoza & Hayden Mangoes',
+        family: 'Anacardiaceae',
+        yield: '11,500 lbs / acre',
+        rev: 36000,
+        water: 'Low - Moderate',
+        ph: '6.0 - 7.5',
+        notes: 'High Honolulu local retail demand; trade winds minimize fungal pressure.'
+      },
+      {
+        name: 'Windward Kalo (Taro) & Sweet Potato',
+        family: 'Araceae / Convolvulaceae',
+        yield: '18,000 lbs / acre',
+        rev: 42000,
+        water: 'Moderate (Drip)',
+        ph: '5.5 - 6.5',
+        notes: 'Eligible for Honolulu County agricultural dedication tax reductions and HDOA food security grants.'
+      },
+      {
+        name: 'Hawaiian Apple Bananas & Papaya',
+        family: 'Musaceae / Caricaceae',
+        yield: '24,000 lbs / acre',
+        rev: 34000,
+        water: 'Moderate (Drip)',
+        ph: '5.8 - 6.8',
+        notes: 'Rapid 10-month crop cycle supplying KCC and Kailua Farmers Markets.'
+      }
+    ],
+    businessArchetypes: [
+      {
+        name: 'Honolulu Bill 7 Permitted ADU & Ohana Long-Term Rental',
+        category: 'Hospitality / Eco-Stay',
+        capex: 160000,
+        noi: 52000,
+        why: 'Urban Honolulu housing scarcity keeps permitted Ohana/ADU occupancy above 96% with $3,800-$4,600/mo rents.',
+        hurdle: 'City & County of Honolulu DPP ADU building permit & off-street stall compliance.',
+        citeTitle: 'City & County of Honolulu DPP ADU Ordinance Report'
+      },
+      {
+        name: 'Windward Oahu Boutique Nursery & Farmers Market Supply Hub',
+        category: 'High-Value Food Production',
+        capex: 115000,
+        noi: 142000,
+        why: 'Direct proximity to Kailua, Kaneohe, and Honolulu luxury landscape architects and KCC Saturday Market.',
+        hurdle: 'HDOA Plant Quarantine Branch nursery certification.',
+        citeTitle: 'Hawaii Department of Agriculture Floriculture & Nursery Census'
+      }
+    ],
+    zoningArchetypes: [
+      {
+        code: 'R-5 / R-10',
+        title: 'Honolulu Residential District (ADU Eligible)',
+        permitted: ['Single-family residence', 'Permitted ADU / Ohana unit', 'Urban backyard orchard'],
+        conditional: ['Home-based studio', 'Solar carport microgrid']
+      },
+      {
+        code: 'AMX-2 / HCDA',
+        title: 'Urban Honolulu Apartment Mixed-Use',
+        permitted: ['Condominium residence', '90+ day executive leasing', 'Home office'],
+        conditional: ['Resort-zone transient accommodations (Waikiki precinct only)']
+      }
+    ],
+    distressTypes: ['Active MLS Listing', 'Bank-Owned REO', 'Pre-Foreclosure / Short Sale', 'Probate / Estate Distress', 'Sheriff Foreclosure Auction'],
+    imageKeys: ['oahu-estate', 'honolulu-condo']
+  },
+
+  // 2. Oahu — North Shore, Central Oahu & Leeward Ag Belt
+  {
+    island: 'Oahu',
+    county: 'Honolulu County',
+    regionName: 'Oahu — North Shore & Central Ag Belt',
+    tmkPrefix: '1-6',
+    zipCodes: ['96712', '96791', '96786', '96731', '96792'],
+    cities: ['Haleiwa', 'Waialua', 'Kahuku', 'Wahiawa', 'Waimanalo'],
+    neighborhoods: ['North Shore', 'Haleiwa', 'Waialua', 'Sunset Beach', 'Kahuku', 'Waimanalo'],
+    streets: ['Kamehameha Hwy', 'Farrington Hwy', 'Haleiwa Rd', 'Kaukonahua Rd', 'Pupukea Rd'],
+    condoBuildings: ['Kuilima Estates West', 'Ocean Villas at Turtle Bay'],
+    brokerages: ['Compass Hawaii', 'Locations LLC', 'Hawaii Life Real Estate Brokers', 'Coldwell Banker Realty Honolulu'],
+    agents: ['Keoni Akana (RB-22410)', 'Puaaloha Reyes (RS-83119)', 'Kanoa Kalama (RS-81422)'],
+    views: ['North Shore Surf, Ocean', 'Waianae Mountains, Valley', 'Countryside, Sunset'],
+    latRange: [21.52, 21.69],
+    lngRange: [-158.18, -157.93],
+    soilSeriesList: [
+      {
+        name: 'Wahiawa Silty Clay',
+        taxonomy: 'Very-fine, kaolinitic, isohyperthermic Rhodic Eutrustox',
+        texture: 'Deep red volcanic oxisol designated State Important Agricultural Land (IAL)',
+        ph: [5.6, 6.4],
+        zone: '11b',
+        drainage: 'Well Drained',
+        rainfall: 44.0,
         rating: 'Prime Farmland'
       }
     ],
     cropArchetypes: [
       {
-        name: 'Tropical Dragon Fruit (Pitaya Roja)',
-        family: 'Cactaceae',
-        yield: '14,000 lbs / acre',
-        rev: 35000,
+        name: 'North Shore Sugarloaf White Pineapple & Cacao',
+        family: 'Bromeliaceae / Malvaceae',
+        yield: '20,000 lbs / acre',
+        rev: 48000,
         water: 'Low - Moderate',
-        ph: '6.0 - 7.5',
-        notes: 'Thrives in South Florida sun; concrete trellis posts provide hurricane-resilient support.'
+        ph: '5.2 - 6.2',
+        notes: 'Signature Oahu North Shore retail crop with commanding farmstand margins.'
       },
       {
-        name: 'Nam Doc Mai & Kent Mangoes',
-        family: 'Anacardiaceae',
-        yield: '160 bu (8,000 lbs) / acre',
-        rev: 28000,
-        water: 'Low - Moderate',
-        ph: '6.5 - 8.0',
-        notes: 'Dry winter induction period triggers prolific floral bloom with zero freeze risk.'
-      },
-      {
-        name: 'Red Lady Papaya & Passionfruit',
-        family: 'Caricaceae / Passifloraceae',
-        yield: '32,000 lbs / acre',
+        name: 'Kahuku Red Papaya & Sweet Corn',
+        family: 'Caricaceae / Poaceae',
+        yield: '28,000 lbs / acre',
         rev: 38000,
         water: 'Moderate (Drip)',
-        ph: '6.2 - 7.8',
-        notes: 'Rapid 9-month cash-flow turn; premium pricing at South Florida resort distributors.'
-      },
-      {
-        name: 'West Indian Guava & Mamey Sapote',
-        family: 'Myrtaceae / Sapotaceae',
-        yield: '18,000 lbs / acre',
-        rev: 31000,
-        water: 'Moderate (Drip)',
-        ph: '6.5 - 7.8',
-        notes: 'Extremely high demand across Miami Latino culinary grocers and specialty markets.'
+        ph: '6.0 - 6.8',
+        notes: 'Rapid cash-flow turn servicing Oahu grocery chains and North Shore food trucks.'
       }
     ],
     businessArchetypes: [
       {
-        name: 'Tropical Agro-Tourism Fruit Stand & Smoothie Bar',
+        name: 'North Shore Highway Farmstand & Cacao Tasting Pavilion',
         category: 'Agritourism & Events',
         capex: 145000,
-        noi: 185000,
-        why: 'Direct corridor on route to the Florida Keys and Everglades National Park sees over 3.2M annual drive-by tourists seeking authentic tropical fruit experiences.',
-        hurdle: 'Miami-Dade County Agritourism Chapter 33-B zoning clearance and health department food permit.',
-        citeTitle: 'UF/IFAS Tropical Research and Education Center Economic Report'
-      },
-      {
-        name: 'High-Margin Rare Exotic Plant & Palm Nursery',
-        category: 'High-Value Food Production',
-        capex: 120000,
-        noi: 160000,
-        why: 'Luxury landscape contractors in Miami Beach, Naples, and Palm Beach consistently pay top dollar for mature specimen palms and tropical foliage.',
-        hurdle: 'FDACS Division of Plant Industry certified nursery registration.',
-        citeTitle: 'Florida Department of Agriculture Horticulture Census'
-      },
-      {
-        name: 'Artisanal Tropical Fruit Winery & Tasting Pergola',
-        category: 'Artisanal Processing',
-        capex: 210000,
-        noi: 240000,
-        why: 'Specialty wines crafted from mango, lychee, and passion fruit capture premium tourist margins under Florida Farm Winery statutory exemptions.',
-        hurdle: 'Florida DBPR Division of Alcoholic Beverages & Tobacco certified farm winery license.',
-        citeTitle: 'Florida Farm Winery Association Economic Impact Analysis'
+        noi: 195000,
+        why: 'Kamehameha Highway funnels millions of Oahu day-trippers through Haleiwa and Kahuku every year.',
+        hurdle: 'Honolulu DPP AG-1/AG-2 Farmstand permit requiring 51% Oahu-grown produce.',
+        citeTitle: 'Oahu North Shore Sustainable Communities Agricultural Plan'
       }
     ],
     zoningArchetypes: [
       {
-        code: 'AU (Agricultural District)',
-        title: 'Miami-Dade Agricultural & Intensive Rural Commerce',
-        permitted: ['Tropical fruit groves', 'Commercial wholesale nurseries', 'Single-family farm residence', 'Packing houses for on-site produce'],
-        conditional: ['Agritourism venue and tasting pavilion', 'Commercial farmstand retail', 'Equestrian boarding']
+        code: 'AG-1 / AG-2',
+        title: 'Honolulu Agricultural District (Oahu IAL)',
+        permitted: ['Commercial crop production', 'Farm dwelling', 'Agricultural processing & farmstand'],
+        conditional: ['Agritourism tours', 'Commercial solar canopy']
       }
     ],
-    distressTypes: ['Tax Lien Certificate', 'Sheriff Foreclosure Auction', 'Pre-Foreclosure / Short Sale', 'Bank-Owned REO'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1596785236251-71fa49ac6760?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80'
-    ]
+    distressTypes: ['Active MLS Listing', 'Tax Deed Sale', 'Sheriff Foreclosure Auction', 'Distressed Value-Add Land', 'Probate / Estate Distress'],
+    imageKeys: ['oahu-estate']
   },
 
-  // 2. Hawaii & Island Agro-Forestry
+  // 3. Hawaii Island (Big Island) — Kona, Kohala, Waimea & Hamakua/Hilo
   {
-    state: 'HI',
-    regionName: 'Hawaii Islands / Kona & Hilo Belt',
-    counties: ['Hawaii County', 'Maui County', 'Honolulu County', 'Kauai County'],
-    cities: ['Captain Cook', 'Kailua-Kona', 'Hilo', 'Kula', 'Kapaa', 'Waimea'],
+    island: 'Hawaii Island',
+    county: 'Hawaii County',
+    regionName: 'Hawaii Island — Kona, Kohala & Hamakua',
+    tmkPrefix: '3-7',
+    zipCodes: ['96740', '96704', '96743', '96720', '96727', '96750'],
+    cities: ['Kailua-Kona', 'Captain Cook', 'Waimea', 'Hilo', 'Honokaa', 'Holualoa'],
+    neighborhoods: ['Kailua-Kona', 'South Kona', 'Holualoa', 'Kohala Coast', 'Waimea', 'Hamakua Coast', 'Hilo'],
+    streets: ['Mamalahoa Hwy', 'Alii Drive', 'Queen Kaahumanu Hwy', 'Kawaihae Rd', 'Mamane St', 'Kalanianaole Ave'],
+    condoBuildings: ['Mauna Lani Point', 'Kolea at Waikoloa Beach', 'Kona Reef', 'Haliʻi Kai at Waikoloa'],
+    brokerages: ['Hawaii Life Real Estate Brokers', 'Corcoran Pacific Properties', 'Compass Hawaii', 'Coldwell Banker Island Properties'],
+    agents: ['Malia Kealoha (RB-19402)', 'Kawika Santos (RB-20911)', 'Hoku Pahia (RS-78412)'],
+    views: ['Kona Coast, Sunset', 'Mauna Kea, Pasture', 'Ocean Bluff, Sunrise', 'Kealakekua Bay'],
+    latRange: [19.12, 20.18],
+    lngRange: [-156.01, -154.92],
     soilSeriesList: [
       {
-        name: 'Kapunapuna Silty Clay Loam',
-        taxonomy: 'Medial-skeletal, ferrihydritic, isohyperthermic Typic Hydrudands',
-        texture: 'Rich volcanic andisols naturally enriched with potassium, phosphorus, and high organic humus',
+        name: 'Kealakekua Silty Clay Loam',
+        taxonomy: 'Medial, ferrihydritic, isothermic Typic Hydrudands',
+        texture: 'Deep basaltic volcanic tephra rich in organic carbon, potassium, and iron',
         ph: [5.6, 6.4],
         zone: '11a',
         drainage: 'Well Drained',
-        rainfall: 74.0,
+        rainfall: 68.0,
         rating: 'Prime Farmland'
       },
       {
-        name: 'Honokaa Silty Clay',
+        name: 'Honokaa Silty Clay Loam',
         taxonomy: 'Hydrous, ferrihydritic, isohyperthermic Acrudoxic Hydrudands',
-        texture: 'Weathered volcanic ash with incredible porosity and water percolation',
-        ph: [5.8, 6.5],
-        zone: '11b',
+        texture: 'Weathered volcanic ash with deep percolation ideal for cacao, vanilla, and macadamia',
+        ph: [5.5, 6.3],
+        zone: '11a',
         drainage: 'Well Drained',
-        rainfall: 85.0,
+        rainfall: 88.0,
         rating: 'Prime Farmland'
       }
     ],
     cropArchetypes: [
       {
-        name: '100% Kona Typica Coffee & Cacao',
+        name: '100% Kona Typica Coffee & Criollo Cacao',
         family: 'Rubiaceae / Malvaceae',
-        yield: '1,800 lbs roasted beans / acre',
-        rev: 45000,
+        yield: '1,850 lbs roasted / acre',
+        rev: 48000,
         water: 'Moderate (Drip)',
         ph: '5.5 - 6.5',
-        notes: 'Cloud-belt afternoon mist and volcanic soil provide the global benchmark for specialty coffee.'
+        notes: 'Protected Kona geographic appellation commands global luxury retail pricing.'
       },
       {
-        name: 'Hawaiian Macadamia Nuts',
-        family: 'Proteaceae',
-        yield: '4,000 lbs in-shell / acre',
-        rev: 22000,
-        water: 'Low - Moderate',
-        ph: '5.5 - 6.8',
-        notes: 'Low maintenance tree crop with 50+ year commercial productive lifespan.'
-      },
-      {
-        name: 'Bourbon Vanilla Orchid & Cardamom',
+        name: 'Hawaiian Bourbon Vanilla & Cardamom',
         family: 'Orchidaceae / Zingiberaceae',
-        yield: '250 lbs cured beans / shaded acre',
+        yield: '250 lbs cured / shaded acre',
         rev: 62500,
         water: 'Moderate (Drip)',
+        ph: '5.6 - 6.6',
+        notes: 'High-value shade-house specialty crop thriving in Hamakua and Kona cloud belts.'
+      },
+      {
+        name: 'Hawaiian Macadamia Nuts & Avocado',
+        family: 'Proteaceae / Lauraceae',
+        yield: '4,200 lbs / acre',
+        rev: 27000,
+        water: 'Low - Moderate',
+        ph: '5.6 - 6.8',
+        notes: 'Low-labor perennial orchard qualifying for Hawaii County Dedicated Agricultural Tax Rates.'
+      }
+    ],
+    businessArchetypes: [
+      {
+        name: 'Single-Origin Kona Coffee Roastery & Bean-to-Bar Cacao Lanai',
+        category: 'Artisanal Processing',
+        capex: 155000,
+        noi: 215000,
+        why: 'Hawaii is the only US state producing commercial coffee & cacao at scale; estate-direct sales beat wholesale 4x.',
+        hurdle: 'Hawaii Dept. of Health commercial food processing kitchen permit.',
+        citeTitle: 'UH CTAHR Big Island Coffee & Cacao Enterprise Study'
+      },
+      {
+        name: 'Off-Grid Solar Eco-Bungalow & Coffee Farmstay',
+        category: 'Hospitality / Eco-Stay',
+        capex: 220000,
+        noi: 245000,
+        why: 'Kona and Kohala visitors seek authentic volcanic farmstays with $390-$550/night average daily rates.',
+        hurdle: 'Hawaii County Planning Dept. Farm Dwelling / Hosted B&B registration.',
+        citeTitle: 'Hawaii Tourism Authority Island of Hawaii Visitor Profile'
+      }
+    ],
+    zoningArchetypes: [
+      {
+        code: 'A-5a / A-20a',
+        title: 'Hawaii County Agricultural District',
+        permitted: ['Coffee, cacao & orchard cultivation', 'Primary farm dwelling', 'On-farm processing mill'],
+        conditional: ['Agritourism tasting lanai', 'Commercial solar renewable microgrid']
+      }
+    ],
+    distressTypes: ['Active MLS Listing', 'Sheriff Foreclosure Auction', 'Tax Deed Sale', 'Bank-Owned REO', 'Distressed Value-Add Land'],
+    imageKeys: ['kona-farm']
+  },
+
+  // 4. Maui — Upcountry Kula, Wailea, Kihei, Paia & Haiku
+  {
+    island: 'Maui',
+    county: 'Maui County',
+    regionName: 'Maui — Upcountry, South Shore & North Shore',
+    tmkPrefix: '2-2',
+    zipCodes: ['96790', '96753', '96779', '96708', '96768'],
+    cities: ['Kula', 'Kihei', 'Wailea', 'Paia', 'Haiku', 'Makawao'],
+    neighborhoods: ['Upcountry Kula', 'Wailea', 'Kihei', 'Haiku', 'Paia', 'Makawao', 'Kapalua'],
+    streets: ['Lower Kula Rd', 'Wailea Alanui Dr', 'Hana Hwy', 'Baldwin Ave', 'South Kihei Rd', 'Kokomo Rd'],
+    condoBuildings: ['Wailea Beach Villas', 'Hoʻolei at Grand Wailea', 'Makena Surf', 'Honua Kai Resort'],
+    brokerages: ['Hawaii Life Real Estate Brokers', 'Coldwell Banker Island Properties', 'Compass Hawaii', 'Corcoran Pacific Properties'],
+    agents: ['Koa Nakamura (RB-20318)', 'Tiana Medeiros (RS-80922)', 'Kapono Reyes (RB-21405)'],
+    views: ['Bi-Coastal Ocean, Haleakala', 'Molokini, Sunset, Ocean', 'West Maui Mountains', 'Ocean Bluff, Valley'],
+    latRange: [20.66, 20.95],
+    lngRange: [-156.66, -156.08],
+    soilSeriesList: [
+      {
+        name: 'Kula Loam',
+        taxonomy: 'Medial, amorphic, isothermic Humic Haplustands',
+        texture: 'Volcanic Haleakala slope loam prized for Kula sweet onions, protea, and citrus',
+        ph: [6.0, 6.8],
+        zone: '10b',
+        drainage: 'Well Drained',
+        rainfall: 34.0,
+        rating: 'Prime Farmland'
+      },
+      {
+        name: 'Haiku Silty Clay',
+        taxonomy: 'Very-fine, ferruginous, isohyperthermic Humic Hapludox',
+        texture: 'Deep windward North Shore Maui clay supporting lush tropical fruit and bamboo forestry',
+        ph: [5.4, 6.2],
+        zone: '11b',
+        drainage: 'Well Drained',
+        rainfall: 72.0,
+        rating: 'Farmland of Statewide Importance'
+      }
+    ],
+    cropArchetypes: [
+      {
+        name: 'Maui Kula Sweet Onions & King Protea',
+        family: 'Amaryllidaceae / Proteaceae',
+        yield: '22,000 lbs / acre',
+        rev: 44000,
+        water: 'Moderate (Drip)',
         ph: '5.8 - 6.8',
-        notes: 'Intercropped under native ohia canopy; commanding $250-$350/lb from culinary pastry chefs.'
+        notes: 'Signature Upcountry Maui high-margin specialty exports.'
+      },
+      {
+        name: 'Maui Gold Pineapple & Tahitian Lime',
+        family: 'Bromeliaceae / Rutaceae',
+        yield: '19,000 lbs / acre',
+        rev: 38000,
+        water: 'Low - Moderate',
+        ph: '5.5 - 6.6',
+        notes: 'High demand across Wailea and Kapalua hospitality culinary kitchens.'
       }
     ],
     businessArchetypes: [
       {
-        name: 'Off-Grid Eco-Resort & Coffee Roastery Tasting Lanai',
-        category: 'Hospitality / Eco-Stay',
-        capex: 240000,
-        noi: 310000,
-        why: 'Hawaii tourism numbers surpass 9M annual visitors; eco-travelers willingly pay $380-$600/night for authentic farmstay bungalows with volcanic views.',
-        hurdle: 'Hawaii County Special Management Area (SMA) Minor Permit and catchment water purification system.',
-        citeTitle: 'Hawaii Department of Agriculture Specialty Crop Benchmark'
-      },
-      {
-        name: 'Single-Origin Bean-to-Bar Cacao & Vanilla Workshop',
-        category: 'Artisanal Processing',
-        capex: 160000,
-        noi: 195000,
-        why: 'Hawaii is the only US state capable of commercial cacao production. Direct estate retail yields 500% over wholesale.',
-        hurdle: 'Hawaii Department of Health Food Safety Branch commercial kitchen certificate.',
-        citeTitle: 'University of Hawaii CTAHR Cacao Economic Model'
-      }
-    ],
-    zoningArchetypes: [
-      {
-        code: 'A-5a (Agricultural District)',
-        title: 'Hawaii County Agricultural 5-Acre Minimum',
-        permitted: ['Agricultural cultivation and forestry', 'Single-family farm dwelling', 'Processing of agricultural goods from premises'],
-        conditional: ['Farmstay guest cabins', 'Commercial retail farmstand', 'Commercial solar renewable generation']
-      }
-    ],
-    distressTypes: ['Probate / Estate Distress', 'Bank-Owned REO', 'Distressed Value-Add Land', 'Tax Deed Sale'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1542332213-9b5a5a3fad35?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1596785236251-71fa49ac6760?auto=format&fit=crop&w=1000&q=80'
-    ]
-  },
-
-  // 3. Central & Coastal California (Wine Country, Central Coast, Central Valley)
-  {
-    state: 'CA',
-    regionName: 'California Central Coast & Valleys',
-    counties: ['Sonoma County', 'Monterey County', 'San Luis Obispo County', 'Santa Barbara County', 'Fresno County', 'San Joaquin County'],
-    cities: ['Paso Robles', 'Salinas', 'Healdsburg', 'Santa Maria', 'Fresno', 'Lodi', 'Bakersfield'],
-    soilSeriesList: [
-      {
-        name: 'Yolo Silty Clay Loam',
-        taxonomy: 'Fine-silty, mixed, superactive, nonacid, thermic Typic Xerorthents',
-        texture: 'Deep alluvial silt loam with legendary fertility and nutrient-holding ability',
-        ph: [6.8, 7.4],
-        zone: '9a',
-        drainage: 'Well Drained',
-        rainfall: 22.0,
-        rating: 'Prime Farmland'
-      },
-      {
-        name: 'Linne Calcareous Clay Loam',
-        taxonomy: 'Fine, mixed, superactive, thermic Typic Calciudolls',
-        texture: 'Chalky limestone and shale subsoils delivering remarkable minerality and drainage',
-        ph: [7.4, 8.2],
-        zone: '9b',
-        drainage: 'Well Drained',
-        rainfall: 18.5,
-        rating: 'Farmland of Statewide Importance'
-      }
-    ],
-    cropArchetypes: [
-      {
-        name: 'Boutique Rhone & Heritage Wine Grapes (Syrah / Grenache)',
-        family: 'Vitaceae',
-        yield: '4.5 tons / acre',
-        rev: 18000,
-        water: 'Low - Moderate',
-        ph: '6.5 - 7.5',
-        notes: 'Limestone slopes replicate Southern Rhone terroir; high phenolic maturity with controlled deficit irrigation.'
-      },
-      {
-        name: 'Mission & Arbequina Estate Olives',
-        family: 'Oleaceae',
-        yield: '4 tons / acre',
-        rev: 16000,
-        water: 'Low - Moderate',
-        ph: '6.0 - 7.8',
-        notes: 'Drought-tolerant staple; olive oil direct-to-consumer sales command $36/bottle.'
-      },
-      {
-        name: 'Pistachios & Chandler Walnuts',
-        family: 'Anacardiaceae / Juglandaceae',
-        yield: '3,800 lbs / acre',
-        rev: 14500,
-        water: 'Moderate (Drip)',
-        ph: '7.0 - 8.2',
-        notes: 'Global demand from European and Asian confectionery and snack sectors.'
-      }
-    ],
-    businessArchetypes: [
-      {
-        name: 'Boutique Custom-Crush Winery & Olive Oil Bar',
-        category: 'Artisanal Processing',
-        capex: 260000,
-        noi: 280000,
-        why: 'California Central Coast tasting rooms draw weekend travelers from Los Angeles and Bay Area; high bottle margins offset operating costs.',
-        hurdle: 'County Conditional Use Permit (CUP) for commercial tasting room and wastewater treatment approval.',
-        citeTitle: 'California Department of Food and Agriculture Viticulture Study'
-      },
-      {
-        name: 'Solar-Shaded Agricultural Cold Storage Co-Op',
-        category: 'Commercial & Storage',
-        capex: 310000,
-        noi: 340000,
-        why: 'Local small organic growers face multi-week backlogs at industrial refrigerated packhouses during harvest peak.',
-        hurdle: 'PG&E interconnection agreement and county commercial building permit.',
-        citeTitle: 'UC Davis Agricultural and Resource Economics Energy Analysis'
-      }
-    ],
-    zoningArchetypes: [
-      {
-        code: 'AG (Agriculture Preservation)',
-        title: 'California County Agricultural Zone Sec. 22.08',
-        permitted: ['Vineyards and orchards', 'Agricultural processing up to 5,000 sqft', 'Primary farm residence'],
-        conditional: ['Commercial tasting room', 'Agritourism farmstays (up to 4 units)', 'Renewable solar energy facilities']
-      }
-    ],
-    distressTypes: ['Bank-Owned REO', 'Sheriff Foreclosure Auction', 'Pre-Foreclosure / Short Sale', 'Tax Deed Sale'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=1000&q=80'
-    ]
-  },
-
-  // 4. Texas Triangle & Hill Country
-  {
-    state: 'TX',
-    regionName: 'Texas Hill Country & Austin Tech Corridor',
-    counties: ['Travis County', 'Williamson County', 'Hays County', 'Bastrop County', 'Comal County', 'Gillespie County'],
-    cities: ['Austin', 'Manor', 'Georgetown', 'Dripping Springs', 'Fredericksburg', 'New Braunfels'],
-    soilSeriesList: [
-      {
-        name: 'Houston Black Clay',
-        taxonomy: 'Fine, smectitic, thermic Udic Haplusterts',
-        texture: 'Deep, dark calcareous heavy clay famous for water holding capacity during hot summer droughts',
-        ph: [7.5, 8.2],
-        zone: '8b',
-        drainage: 'Moderately Well Drained',
-        rainfall: 34.5,
-        rating: 'Prime Farmland'
-      },
-      {
-        name: 'Doss Silty Clay',
-        taxonomy: 'Clayey-skeletal, carbonatic, thermic Shallow Typic Calciustolls',
-        texture: 'Gravelly limestone clay loam on undulating hills; outstanding for drought-hardy roots',
-        ph: [7.6, 8.4],
-        zone: '8a',
-        drainage: 'Well Drained',
-        rainfall: 31.0,
-        rating: 'Farmland of Statewide Importance'
-      }
-    ],
-    cropArchetypes: [
-      {
-        name: 'Improved Texas Pecans (Pawnee / Caddo)',
-        family: 'Juglandaceae',
-        yield: '1,500 lbs / acre',
-        rev: 6000,
-        water: 'Moderate (Drip)',
-        ph: '6.8 - 8.0',
-        notes: 'Native state tree; strong resistance to scab; deep clay soils support massive root systems.'
-      },
-      {
-        name: 'Spanish Black Grapes & Blanc Du Bois',
-        family: 'Vitaceae',
-        yield: '5 tons / acre',
-        rev: 9500,
-        water: 'Low - Moderate',
-        ph: '7.2 - 8.2',
-        notes: 'Immune to Pierce Disease, ideal for Fredericksburg wine trail sourcing.'
-      },
-      {
-        name: 'Culinary Lavender & Rosemary Herbs',
-        family: 'Lamiaceae',
-        yield: '3,500 bundles / acre',
-        rev: 21000,
-        water: 'Very Low (Dryland)',
-        ph: '7.5 - 8.5',
-        notes: 'High tourist u-pick draw with zero deer damage.'
-      }
-    ],
-    businessArchetypes: [
-      {
-        name: 'Contractor Equipment Staging & Laydown Yard',
-        category: 'Commercial & Storage',
-        capex: 175000,
-        noi: 225000,
-        why: 'East Austin tech corridor expansion has created severe shortage of secured gravel yards for subcontractors.',
-        hurdle: 'County Chapter 64 Commercial Driveway Permit and stormwater detention certification.',
-        citeTitle: 'Austin Real Estate Council Industrial & Infrastructure Report'
-      },
-      {
-        name: 'Hill Country Orchard Brewery & Smoked BBQ Farmstand',
+        name: 'Upcountry Maui Culinary Orchard & Protea Floral Export Studio',
         category: 'Agritourism & Events',
-        capex: 290000,
-        noi: 240000,
-        why: 'Preserves 1-D-1 Ag property tax appraisal under Texas Property Code Sec. 23.51 while serving urban day-trippers.',
-        hurdle: 'TABC Farm-Brewery License and TCEQ engineered on-site sewage facility (OSSF).',
-        citeTitle: 'Texas A&M AgriLife Extension Agritourism Legal Guide'
+        capex: 140000,
+        noi: 175000,
+        why: 'Haleakala corridor attracts high-spending resort guests looking for authentic Maui Upcountry farm experiences.',
+        hurdle: 'Maui County MCC 19.30A Agricultural Tourism compliance and county water fixture count.',
+        citeTitle: 'Maui County Agricultural Development & Culinary Tourism Report'
       }
     ],
     zoningArchetypes: [
       {
-        code: 'AG-2 / ETJ',
-        title: 'Texas Extraterritorial Jurisdiction / General Ag',
-        permitted: ['Ag production', 'Single-family residence', 'Produce stand', 'Equestrian'],
-        conditional: ['Open contractor storage', 'Commercial solar', 'Agritourism pavilion']
+        code: 'AG (Maui Ag)',
+        title: 'Maui County Agricultural District (MCC 19.30A)',
+        permitted: ['Diversified agriculture', 'Primary & Ohana farm dwelling', 'Farmstand'],
+        conditional: ['Agricultural tourism tours', 'Artisanal food processing']
+      },
+      {
+        code: 'H-M / R-3',
+        title: 'Maui Resort & Residential District',
+        permitted: ['Single-family or condominium residence', 'Resort vacation rental (Hotel-zoned parcels)'],
+        conditional: ['Accessory dwelling unit']
       }
     ],
-    distressTypes: ['Sheriff Foreclosure Auction', 'Tax Lien Certificate', 'Probate / Estate Distress'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=1000&q=80'
-    ]
+    distressTypes: ['Active MLS Listing', 'Probate / Estate Distress', 'Pre-Foreclosure / Short Sale', 'Bank-Owned REO'],
+    imageKeys: ['maui-estate', 'honolulu-condo']
   },
 
-  // 5. Pacific Northwest (Washington / Oregon Orchards & Hops)
+  // 5. Kauai — North Shore Princeville, Kilauea, Kapaa & Poipu
   {
-    state: 'WA',
-    regionName: 'Pacific Northwest Yakima & Willamette Basin',
-    counties: ['Yakima County', 'Chelan County', 'Marion County', 'Hood River County', 'Grant County'],
-    cities: ['Yakima', 'Wenatchee', 'Zillah', 'Hood River', 'Salem', 'Prosser'],
+    island: 'Kauai',
+    county: 'Kauai County',
+    regionName: 'Kauai — North Shore, East Side & South Shore',
+    tmkPrefix: '4-5',
+    zipCodes: ['96754', '96722', '96746', '96756', '96766'],
+    cities: ['Kilauea', 'Princeville', 'Hanalei', 'Kapaa', 'Koloa', 'Lihue'],
+    neighborhoods: ['Princeville', 'Hanalei', 'Kilauea', 'Kapaa', 'Poipu', 'Kalaheo'],
+    streets: ['Kuhio Hwy', 'Anini Rd', 'Ka Haku Rd', 'Poipu Rd', 'Kuamoo Rd'],
+    condoBuildings: ['Emmalani Court', 'Kiahuna Plantation', 'Waipouli Beach Resort', 'Pili Mai at Poipu'],
+    brokerages: ['Corcoran Pacific Properties', 'Hawaii Life Real Estate Brokers', 'Compass Hawaii'],
+    agents: ['Noelani Silva (RS-79305)', 'Boyd Kaui (RB-19884)', 'Nani Rivera (RS-81209)'],
+    views: ['Hanalei Mountains, Ocean', 'Poipu Coastline, Sunset', 'Sleeping Giant, Valley', 'Waterfall, Emerald Ridge'],
+    latRange: [21.88, 22.22],
+    lngRange: [-159.65, -159.30],
     soilSeriesList: [
       {
-        name: 'Warden Silt Loam',
-        taxonomy: 'Coarse-silty, mixed, superactive, mesic Xeric Haplocambids',
-        texture: 'Deep, uniform silt loam with exceptional moisture holding and nutrient retention',
-        ph: [6.6, 7.3],
-        zone: '6b',
-        drainage: 'Well Drained',
-        rainfall: 10.2,
+        name: 'Hanalei Silty Clay',
+        taxonomy: 'Very-fine, mixed, semiactive, isohyperthermic Typic Endoaquepts',
+        texture: 'Deep emerald valley alluvial volcanic clay with unmatched organic fertility',
+        ph: [5.4, 6.2],
+        zone: '11b',
+        drainage: 'Moderately Well Drained',
+        rainfall: 78.0,
         rating: 'Prime Farmland'
       }
     ],
     cropArchetypes: [
       {
-        name: 'Aroma & Dual-Purpose Hops (Citra / Mosaic)',
-        family: 'Cannabaceae',
-        yield: '2,200 lbs dried cones / acre',
-        rev: 24000,
+        name: 'Organic Kauai Olena (Turmeric) & Ginger',
+        family: 'Zingiberaceae',
+        yield: '18,000 lbs / acre',
+        rev: 54000,
         water: 'Moderate (Drip)',
-        ph: '6.5 - 7.5',
-        notes: 'Yakima Valley accounts for 75% of total US hop crop; high direct craft brewery contract margins.'
+        ph: '5.5 - 6.5',
+        notes: 'High-curcumin Kauai organic rhizomes command top national specialty retail pricing.'
       },
       {
-        name: 'Organic Honeycrisp & Cosmic Crisp Apples',
-        family: 'Rosaceae',
-        yield: '42,000 lbs / acre',
-        rev: 21000,
-        water: 'Moderate (Drip)',
-        ph: '6.5 - 7.2',
-        notes: 'Sunny days and chilly high-desert nights produce unmatched color and sugar density.'
-      }
-    ],
-    businessArchetypes: [
-      {
-        name: 'Micro-Brewery Hop Pelletizing & Cold-Chain Co-Op',
-        category: 'Artisanal Processing',
-        capex: 180000,
-        noi: 175000,
-        why: 'Direct farm-to-brewery contracts bypass broker discounts and deliver 35% higher price realization.',
-        hurdle: 'WSDA Food Processor License and dust collection emission clearance.',
-        citeTitle: 'Washington State Department of Agriculture Craft Beverage Study'
-      }
-    ],
-    zoningArchetypes: [
-      {
-        code: 'AG (Exclusive Agriculture)',
-        title: 'Washington State Agricultural Preservation',
-        permitted: ['Commercial agriculture', 'Cold storage for on-farm produce', 'Farmworker housing'],
-        conditional: ['Commercial hop pelletizing facility', 'Agritourism tasting room']
-      }
-    ],
-    distressTypes: ['Tax Deed Sale', 'Bank-Owned REO', 'Distressed Value-Add Land'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80'
-    ]
-  },
-
-  // 6. Southeast Mountain & Foothills (Carolinas / Georgia / Tennessee)
-  {
-    state: 'NC',
-    regionName: 'Appalachian & Blue Ridge Foothills',
-    counties: ['Buncombe County', 'Henderson County', 'Haywood County', 'Transylvania County', 'Rabun County'],
-    cities: ['Asheville', 'Hendersonville', 'Weaverville', 'Brevard', 'Clayton'],
-    soilSeriesList: [
-      {
-        name: 'Fannin Micaceous Loam',
-        taxonomy: 'Fine-loamy, micaceous, mesic Typic Hapludults',
-        texture: 'Rich mountain loam packed with organic forest humus and micaceous minerals',
-        ph: [5.2, 6.0],
-        zone: '7a',
-        drainage: 'Well Drained',
-        rainfall: 48.0,
-        rating: 'Farmland of Statewide Importance'
-      }
-    ],
-    cropArchetypes: [
-      {
-        name: 'Wild-Simulated American Ginseng & Goldenseal',
-        family: 'Araliaceae',
-        yield: '320 lbs dried roots / acre',
-        rev: 52000,
+        name: 'North Shore Rambutan, Lychee & Kalo',
+        family: 'Sapindaceae / Araceae',
+        yield: '11,000 lbs / acre',
+        rev: 41000,
         water: 'Low - Moderate',
-        ph: '5.2 - 5.8',
-        notes: 'Grown under shaded north-facing hardwood timber; commands $700-$900/lb from Asian export buyers.'
-      },
-      {
-        name: 'Gourmet Shiitake & Lion’s Mane Forest Mushrooms',
-        family: 'Hericiaceae / Omphalotaceae',
-        yield: '4,800 lbs / shaded acre',
-        rev: 33000,
-        water: 'Moderate (Drip)',
-        ph: '5.0 - 6.2',
-        notes: 'High natural mountain humidity produces robust caps sold to regional culinary restaurants.'
+        ph: '5.4 - 6.3',
+        notes: 'Abundant Kauai rainfall eliminates costly well pumping.'
       }
     ],
     businessArchetypes: [
       {
-        name: 'Nordic Forest Spa & Canopy Geodesic Domes',
-        category: 'Hospitality / Eco-Stay',
-        capex: 215000,
-        noi: 275000,
-        why: 'Asheville eco-tourism delivers 82% annual occupancy with $340 average daily rates.',
-        hurdle: 'Steep slope erosion control ordinance and engineered spring-fed potable water well permit.',
-        citeTitle: 'Buncombe County Tourism Development Economic Report'
+        name: 'Kauai Botanical Apothecary & Organic Olena Extract Facility',
+        category: 'Artisanal Processing',
+        capex: 115000,
+        noi: 158000,
+        why: 'Garden Isle branding commands huge direct-to-consumer margins across Mainland wellness and culinary markets.',
+        hurdle: 'Kauai County Ag processing clearance and USDA Organic certification.',
+        citeTitle: 'Kauai County Office of Economic Development Ag Study'
       }
     ],
     zoningArchetypes: [
       {
-        code: 'OU (Open Use)',
-        title: 'Buncombe County Flexible Rural Open Use',
-        permitted: ['Forest farming', 'Single-family homes and modular yurts', 'Rustic camping'],
-        conditional: ['Commercial wedding pavilion', 'Outdoor recreation facility']
+        code: 'AG / VDA',
+        title: 'Kauai County Agricultural / Visitor Destination Area',
+        permitted: ['Tropical agro-forestry', 'Single-family residence', 'Guest house'],
+        conditional: ['TVR within designated Visitor Destination Area (VDA) only']
       }
     ],
-    distressTypes: ['Distressed Value-Add Land', 'Probate / Estate Distress', 'Sheriff Foreclosure Auction'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1000&q=80'
-    ]
+    distressTypes: ['Active MLS Listing', 'Pre-Foreclosure / Short Sale', 'Probate / Estate Distress', 'Tax Lien Certificate'],
+    imageKeys: ['kauai-home']
   },
 
-  // 7. Southwest Arid & Sunbelt (Arizona / New Mexico / Nevada)
+  // 6. Molokai & Lanai — Neighbor Island Heritage Acreage & Estates
   {
-    state: 'AZ',
-    regionName: 'Southwest Sunbelt & Desert Agriculture',
-    counties: ['Maricopa County', 'Pinal County', 'Yuma County', 'Pima County'],
-    cities: ['Buckeye', 'Casa Grande', 'Yuma', 'Marana', 'Goodyear'],
+    island: 'Molokai',
+    county: 'Maui County',
+    regionName: 'Molokai & Lanai — Heritage Ag & Coastal Parcels',
+    tmkPrefix: '2-5',
+    zipCodes: ['96748', '96729', '96763'],
+    cities: ['Kaunakakai', 'Hoolehua', 'Maunaloa', 'Lanai City'],
+    neighborhoods: ['East End Molokai', 'Kaunakakai', 'West End Molokai', 'Lanai City'],
+    streets: ['Kamehameha V Hwy', 'Maunaloa Hwy', 'Farrington Ave', 'Lanai Ave'],
+    condoBuildings: ['Wavecrest Resort', 'Ke Nani Kai'],
+    brokerages: ['Hawaii Life Real Estate Brokers', 'Coldwell Banker Island Properties'],
+    agents: ['Kalani Puaa (RB-18742)', 'Tiana Medeiros (RS-80922)'],
+    views: ['Maui Channel, Ocean', 'Coastline, Sunset', 'Cook Pine Ridge, Valley'],
+    latRange: [20.78, 21.18],
+    lngRange: [-157.25, -156.78],
     soilSeriesList: [
       {
-        name: 'Gilman Fine Sandy Loam',
-        taxonomy: 'Coarse-loamy, mixed, superactive, hyperthermic Typic Torrifluvents',
-        texture: 'Deep, highly permeable stratified desert loam on level plains with outstanding root penetration',
-        ph: [7.8, 8.4],
-        zone: '9b',
+        name: 'Holomua Silt Loam',
+        taxonomy: 'Fine, kaolinitic, isohyperthermic Typic Eutrotorrox',
+        texture: 'Deep level red volcanic silt loam famous for high-yield seed crops, sweet potato, and macadamia',
+        ph: [6.0, 6.9],
+        zone: '11b',
         drainage: 'Well Drained',
-        rainfall: 7.5,
+        rainfall: 28.0,
         rating: 'Prime if Irrigated'
       }
     ],
     cropArchetypes: [
       {
-        name: 'Medjool Date Palms',
-        family: 'Arecaceae',
-        yield: '8,500 lbs / acre',
-        rev: 34000,
-        water: 'Moderate (Drip)',
-        ph: '7.5 - 8.5',
-        notes: 'High solar radiation and mineral-rich soils produce sweet, caramel-like export quality dates.'
-      },
-      {
-        name: 'Blue Agave (Agave tequilana)',
-        family: 'Asparagaceae',
-        yield: '25 tons piñas / acre amortized',
-        rev: 19000,
-        water: 'Very Low (Dryland)',
-        ph: '7.5 - 8.4',
-        notes: 'Drought-proof crop; burgeoning demand from regional Arizona craft agave spirit distilleries.'
+        name: 'Molokai Purple Sweet Potato & Plumeria',
+        family: 'Convolvulaceae / Apocynaceae',
+        yield: '19,000 lbs / acre',
+        rev: 36000,
+        water: 'Low - Moderate',
+        ph: '5.8 - 6.8',
+        notes: 'Iconic Okinawan-style Molokai sweet potatoes command statewide grocery demand.'
       }
     ],
     businessArchetypes: [
       {
-        name: 'Solar-Canopy RV & Off-Road Fleet Staging Depot',
-        category: 'Commercial & Storage',
-        capex: 295000,
-        noi: 375000,
-        why: 'Fastest growing suburban housing markets in the US have strict HOA bylaws banning RV/boat parking in driveways.',
-        hurdle: 'City Conditional Use Permit for Commercial Outdoor Vehicle Storage.',
-        citeTitle: 'Maricopa Association of Governments Infrastructure Analysis'
+        name: 'Inter-Island Organic Sweet Potato & Honey Co-Op',
+        category: 'High-Value Food Production',
+        capex: 95000,
+        noi: 128000,
+        why: 'Young Brothers barge access from Kaunakakai Harbor delivers direct Honolulu wholesale distribution at low land basis.',
+        hurdle: 'Molokai Irrigation System (MIS) agricultural water meter transfer.',
+        citeTitle: 'HDOA Molokai Irrigation System & Ag Distribution Brief'
       }
     ],
     zoningArchetypes: [
       {
-        code: 'RU-43 (Rural Reserve)',
-        title: 'Maricopa County Rural Employment Overlay',
-        permitted: ['Irrigated farming', 'Single family residential', 'Ag processing'],
-        conditional: ['Open storage of transport equipment', 'Solar photovoltaic facility']
+        code: 'AG (Molokai Ag)',
+        title: 'Maui County Molokai Agricultural District',
+        permitted: ['Diversified crop farming', 'Single-family farm dwelling', 'Honey & botanical production'],
+        conditional: ['Renewable solar microgrid', 'On-farm packing shed']
       }
     ],
-    distressTypes: ['Sheriff Foreclosure Auction', 'Pre-Foreclosure / Short Sale', 'Bank-Owned REO'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1542332213-9b5a5a3fad35?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80'
-    ]
-  },
-
-  // 8. Mid-Atlantic & Lancaster Organic Belt (Pennsylvania / Maryland / Virginia)
-  {
-    state: 'PA',
-    regionName: 'Mid-Atlantic Limestone Organic Belt',
-    counties: ['Lancaster County', 'York County', 'Chester County', 'Berks County'],
-    cities: ['Strasburg', 'Lititz', 'Ephrata', 'Oxford', 'Elverson'],
-    soilSeriesList: [
-      {
-        name: 'Hagerstown Silt Loam',
-        taxonomy: 'Fine, mixed, semiactive, mesic Typic Hapludalfs',
-        texture: 'Deep, fertile limestone valley loam rated USDA Prime Class I Farmland',
-        ph: [6.4, 7.0],
-        zone: '7a',
-        drainage: 'Well Drained',
-        rainfall: 43.5,
-        rating: 'Prime Farmland'
-      }
-    ],
-    cropArchetypes: [
-      {
-        name: 'Organic Heritage Garlic & Shallots',
-        family: 'Amaryllidaceae',
-        yield: '12,500 lbs / acre',
-        rev: 37500,
-        water: 'Low - Moderate',
-        ph: '6.5 - 7.0',
-        notes: 'Supplies high-end farm-to-table restaurants across Philadelphia, NYC, and Washington DC.'
-      },
-      {
-        name: 'Organic Pastured Egg & Poultry Rotation',
-        family: 'Avian Agrosystem',
-        yield: '380 laying hens / pasture acre',
-        rev: 26000,
-        water: 'Low - Moderate',
-        ph: '6.2 - 7.2',
-        notes: 'Rotational grazing builds soil organic matter while yielding top retail egg contracts.'
-      }
-    ],
-    businessArchetypes: [
-      {
-        name: 'Historic Bank Barn Stone-Milled Grain Bakery',
-        category: 'Artisanal Processing',
-        capex: 155000,
-        noi: 205000,
-        why: 'Lancaster County attracts 9M tourists annually looking for heritage food experiences.',
-        hurdle: 'PA Department of Agriculture wholesale bakery food safety license.',
-        citeTitle: 'Penn State Extension Agricultural Entrepreneurship Study'
-      }
-    ],
-    zoningArchetypes: [
-      {
-        code: 'A (Agricultural Preservation)',
-        title: 'Lancaster County Agricultural Land Preservation',
-        permitted: ['Ag production', 'Artisanal grain milling', 'Farm retail stand'],
-        conditional: ['Agritourism educational farm experiences', 'Equine facility']
-      }
-    ],
-    distressTypes: ['Probate / Estate Distress', 'Tax Lien Certificate', 'Bank-Owned REO'],
-    imageUrls: [
-      'https://images.unsplash.com/photo-1500076656116-558758c991c1?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80'
-    ]
+    distressTypes: ['Active MLS Listing', 'Tax Lien Certificate', 'Distressed Value-Add Land', 'Probate / Estate Distress'],
+    imageKeys: ['kauai-home', 'maui-estate']
   }
 ];
 
 /**
- * Generates actionable Federal and State land grants for a property
+ * Generates actionable Federal (USDA) and State of Hawaii (HDOA) land grants for Hawaii properties
  */
 export function getEligibleLandGrantsForProperty(
   state: string,
@@ -684,471 +572,438 @@ export function getEligibleLandGrantsForProperty(
   soilRating: string
 ): LandGrantProgram[] {
   const grants: LandGrantProgram[] = [];
+  const effectiveAcreage = Math.max(1, acreage);
 
-  // 1. USDA EQIP (Environmental Quality Incentives Program)
   grants.push({
-    id: `grant-eqip-${state.toLowerCase()}-${Math.round(acreage)}`,
-    name: 'USDA EQIP Ag Conservation & Irrigation Cost-Share',
-    agency: 'USDA Natural Resources Conservation Service (NRCS)',
+    id: `grant-eqip-hi-${Math.round(effectiveAcreage * 10)}`,
+    name: 'USDA EQIP Hawaii Conservation & Drip Irrigation Cost-Share',
+    agency: 'USDA NRCS Pacific Islands Area (Honolulu / Kona / Maui / Kauai)',
     grantType: 'Federal Cost-Share',
-    maxFundingAmount: Math.min(450000, Math.round(acreage * 12500 + 45000)),
-    matchRequirement: 'Up to 75% federal reimbursement (90% for beginning or historically underserved producers)',
-    purpose: 'Funding for micro-irrigation/drip lines, seasonal high-tunnel hoop houses, soil organic amendments, and erosion control windbreaks.',
-    eligibilityCriteria: 'Agricultural producers with documented control of deeded land and gross farm income within USDA AGI statutory limits ($900k AGI).',
+    maxFundingAmount: Math.min(450000, Math.round(effectiveAcreage * 12500 + 45000)),
+    matchRequirement: 'Up to 75% federal reimbursement (90% for Beginning & Native Hawaiian Producers)',
+    purpose: 'Micro-irrigation/drip lines, rainwater catchment storage, windbreak hedges, volcanic soil erosion control, and high-tunnel shade houses.',
+    eligibilityCriteria: 'Hawaii landowners or lessees with FSA Farm & Tract registration and qualifying agricultural land use.',
     implementationSteps: [
-      'Obtain USDA Farm Service Agency (FSA) Farm & Tract number at local county service center.',
-      'Request free NRCS comprehensive conservation site assessment and soil moisture audit.',
-      'Submit Form NRCS-CPA-1200 prioritizing Practice 325 (High Tunnel) and Practice 441 (Irrigation Micro-System).',
-      'Execute 3-to-5 year contract and receive staged progress disbursements upon installation inspection.'
+      'Register TMK parcel with local Hawaii USDA Farm Service Agency (FSA) office in Kapolei, Kahului, Hilo, Kailua-Kona, or Lihue.',
+      'Schedule a complimentary Pacific Islands NRCS site conservation evaluation.',
+      'Submit Form NRCS-CPA-1200 prioritizing Practice 441 (Micro-Irrigation) and Practice 436 (Catchment Storage).',
+      'Receive staged cost-share disbursements upon field inspection.'
     ],
-    applicationWindow: 'Continuous intake with quarterly ranking batches (State cutoffs in Nov/Feb/May)',
-    officialUrl: 'https://www.nrcs.usda.gov/programs-initiatives/eqip-environmental-quality-incentives'
+    applicationWindow: 'Continuous Pacific Islands intake with quarterly ranking cutoffs',
+    officialUrl: 'https://www.nrcs.usda.gov/conservation-basics/conservation-by-state/hawaii'
   });
 
-  // 2. USDA REAP (Rural Energy for America Program)
   grants.push({
-    id: `grant-reap-${state.toLowerCase()}-${Math.round(acreage)}`,
-    name: 'USDA REAP Commercial Ag Solar & Energy Independence Grant',
-    agency: 'USDA Rural Development',
+    id: `grant-reap-hi-${Math.round(effectiveAcreage * 10)}`,
+    name: 'USDA REAP Hawaii Commercial Ag Solar & Battery Storage Grant',
+    agency: 'USDA Rural Development — Hawaii & Western Pacific',
     grantType: 'Renewable Energy Grant',
-    maxFundingAmount: Math.min(500000, Math.max(75000, Math.round(acreage * 15000 + 60000))),
-    matchRequirement: '50% federal grant covering up to 50% of total renewable project costs',
-    purpose: 'Installation of commercial ag solar arrays, ground-mount PV canopy over farm storage/parking, geothermal, and zero-emission microgrids.',
-    eligibilityCriteria: 'Agricultural producers generating at least 50% of gross revenue from farming, or eligible rural small commercial businesses.',
+    maxFundingAmount: Math.min(500000, Math.max(75000, Math.round(effectiveAcreage * 14000 + 60000))),
+    matchRequirement: 'Up to 50% federal grant covering photovoltaic + battery microgrid systems',
+    purpose: 'Offsets Hawaii’s high electric rates ($0.40+/kWh) with ground-mount PV arrays, cold-storage solar roofs, and battery backup.',
+    eligibilityCriteria: 'Hawaii agricultural producers and qualifying rural small businesses across Neighbor Islands and Rural Oahu.',
     implementationSteps: [
-      'Complete site solar insolation feasibility analysis and interconnection pre-study with local utility.',
-      'Obtain active SAM.gov Unique Entity Identifier (UEI) and CAGE code registration.',
-      'File USDA Form RD 4280-3A with verified contractor turnkey installation quotes.',
-      'Receive official federal grant commitment before purchasing solar panels or energizing system.'
+      'Complete Hawaiian Electric (HECO) or KIUC solar interconnection pre-application.',
+      'Obtain SAM.gov Unique Entity Identifier (UEI).',
+      'Submit USDA Form RD 4280-3A with licensed Hawaii C-13/C-60 contractor quotes.',
+      'Execute federal grant agreement prior to equipment procurement.'
     ],
-    applicationWindow: 'Quarterly review deadlines: March 31, June 30, September 30, December 31',
-    officialUrl: 'https://www.rd.usda.gov/programs-services/energy-programs/rural-energy-america-program-renewable-energy-systems-energy-efficiency-improvement-guaranteed-loans'
+    applicationWindow: 'Quarterly federal review cycles (March, June, September, December)',
+    officialUrl: 'https://www.rd.usda.gov/hi'
   });
 
-  // 3. USDA Value-Added Producer Grant (VAPG) or Beginning Farmer Grant
+  grants.push({
+    id: `grant-state-hi-hdoa-${Math.round(effectiveAcreage * 10)}`,
+    name: 'Hawaii HDOA Specialty Crop & Agribusiness Micro-Grant',
+    agency: 'State of Hawaii Department of Agriculture (HDOA) & ADC',
+    grantType: 'State Preservation',
+    maxFundingAmount: 125000,
+    matchRequirement: '20% applicant cost share (cash or in-kind farm infrastructure)',
+    purpose: `Capital support for Hawaii food self-sufficiency, value-added processing (${topBizName}), coffee/cacao mills, and biosecurity fencing.`,
+    eligibilityCriteria: 'Commercial agricultural producers operating on Hawaii State Land Use Agricultural parcels with Hawaii Tax Clearance.',
+    implementationSteps: [
+      'Obtain Hawaii Compliance Express (HCE) Certificate of Good Standing via DCCA.',
+      'Submit HDOA Market Development Branch proposal demonstrating local island food impact.',
+      'Complete project milestones and submit reimbursement invoices to HDOA.'
+    ],
+    applicationWindow: 'Annual Hawaii legislative funding cycle (Feb - June)',
+    officialUrl: 'https://hdoa.hawaii.gov/'
+  });
+
   if (
     businessCategory === 'Artisanal Processing' ||
     businessCategory === 'High-Value Food Production' ||
-    businessCategory === 'Agritourism & Events'
+    businessCategory === 'Agritourism & Events' ||
+    soilRating === 'Prime Farmland'
   ) {
     grants.push({
-      id: `grant-vapg-${state.toLowerCase()}-${Math.round(acreage)}`,
-      name: 'USDA Value-Added Producer Grant (VAPG)',
+      id: `grant-vapg-hi-${Math.round(effectiveAcreage * 10)}`,
+      name: 'USDA Value-Added Producer Grant (VAPG) — Hawaii Export Track',
       agency: 'USDA Rural Development',
       grantType: 'Value-Added Ag Grant',
       maxFundingAmount: 250000,
-      matchRequirement: '1:1 dollar-for-dollar matching funds (cash, operational equity, or inventory)',
-      purpose: `Working capital to process raw harvest into high-margin branded products for ${topBizName} (packaging, culinary extraction, label design, cold storage logistics).`,
-      eligibilityCriteria: 'Independent agricultural producers, farmer cooperatives, and majority producer-owned agro-ventures.',
+      matchRequirement: '1:1 matching funds (cash, harvest inventory, or operator equity)',
+      purpose: `Working capital for roasting, chocolate making, botanical extraction, certified packaging, and Mainland/Japan direct marketing for ${topBizName}.`,
+      eligibilityCriteria: 'Independent Hawaii agricultural producers and farm cooperatives.',
       implementationSteps: [
-        'Complete third-party commercial feasibility study and 3-year business pro-forma.',
-        'Document customer intent / purchase orders from regional wholesalers, restaurants, or estate retail.',
-        'Submit comprehensive grant application via Grants.gov during the annual federal cycle.',
-        'Deploy funds to cover processing payroll, certified packaging, and retail brand launch.'
+        'Prepare 3-year commercial feasibility pro-forma.',
+        'Collect letters of intent from Hawaii hospitality buyers or retail grocers.',
+        'Submit application via Grants.gov during annual spring solicitation.'
       ],
-      applicationWindow: 'Annual competitive window (typically closes in April/May)',
+      applicationWindow: 'Annual spring competitive window',
       officialUrl: 'https://www.rd.usda.gov/programs-services/business-programs/value-added-producer-grants'
     });
-  } else {
-    grants.push({
-      id: `grant-bfrdp-${state.toLowerCase()}-${Math.round(acreage)}`,
-      name: 'USDA Beginning Farmer & Rancher Capital & Land Support',
-      agency: 'USDA Farm Service Agency (FSA)',
-      grantType: 'New & Beginning Farmer',
-      maxFundingAmount: 300000,
-      matchRequirement: 'No cash match required; 5% down payment for land acquisition participation loans',
-      purpose: 'Infrastructure modernization, equipment subsidies, and low-interest down payment capital for operators within their first 10 years.',
-      eligibilityCriteria: 'Operators who have not operated a farm for more than 10 consecutive years and participate materially in farm operations.',
-      implementationSteps: [
-        'Complete Form FSA-2001 (Request for Direct Loan / Assistance).',
-        'Demonstrate agricultural business plan with 3-year cash flow projections.',
-        'Pair with FSA County Committee mentorship and conservation compliance signoff.'
-      ],
-      applicationWindow: 'Open year-round / rolling acceptance',
-      officialUrl: 'https://www.fsa.usda.gov/programs-and-services/farm-loan-programs/beginning-farmers-and-ranchers-loans'
-    });
-  }
-
-  // 4. Region & State Specific Grant
-  switch (state) {
-    case 'FL':
-      grants.push({
-        id: `grant-state-fl-bmp-${Math.round(acreage)}`,
-        name: 'Florida FDACS Agricultural BMP Water & Precision Nutrient Grant',
-        agency: 'Florida Dept of Agriculture & Consumer Services (FDACS) Office of Ag Water Policy',
-        grantType: 'State Preservation',
-        maxFundingAmount: 100000,
-        matchRequirement: '75% state reimbursement (25% producer cost-share)',
-        purpose: 'Direct cost-share for precision GPS soil moisture telemetry, drip irrigation retrofits, and hurricane-rated fertigation containment in South Florida.',
-        eligibilityCriteria: 'Parcels enrolled in the Florida FDACS Best Management Practices (BMP) Notice of Intent (NOI) program.',
-        implementationSteps: [
-          'Enroll parcel APN in the FDACS Ag BMP Program and pass initial field verification.',
-          'Request cost-share application through local South Florida Soil & Water Conservation District.',
-          'Procure approved precision irrigation and nutrient equipment; submit invoices for 75% reimbursement.'
-        ],
-        applicationWindow: 'Continuous state fiscal year enrollment',
-        officialUrl: 'https://www.fdacs.gov/Agriculture-Industry/Water/Agricultural-Best-Management-Practices'
-      });
-      break;
-
-    case 'HI':
-      grants.push({
-        id: `grant-state-hi-adc-${Math.round(acreage)}`,
-        name: 'Hawaii HDOA Agribusiness Development & Diversified Crops Grant',
-        agency: 'State of Hawaii Department of Agriculture (HDOA) & ADC',
-        grantType: 'State Preservation',
-        maxFundingAmount: 125000,
-        matchRequirement: '20% applicant matching funds',
-        purpose: 'Establishment of certified cacao fermentaries, coffee micro-mills, vanilla shade houses, and off-grid catchment water purification.',
-        eligibilityCriteria: 'Commercial producers on Hawaii agricultural-zoned lands promoting food sustainability and local value-added export production.',
-        implementationSteps: [
-          'Submit Hawaii Tax Clearance and Certificate of Good Standing via Hawaii DCCA.',
-          'Prepare project summary detailing job creation and local island food security impact.',
-          'Submit application to HDOA Market Development Branch during the biennial RFP cycle.'
-        ],
-        applicationWindow: 'Spring legislative funding cycles (Feb - June)',
-        officialUrl: 'https://hdoa.hawaii.gov/add/'
-      });
-      break;
-
-    case 'CA':
-      grants.push({
-        id: `grant-state-ca-hsp-${Math.round(acreage)}`,
-        name: 'California CDFA Healthy Soils Program (HSP) Incentives',
-        agency: 'California Department of Food and Agriculture (CDFA)',
-        grantType: 'State Preservation',
-        maxFundingAmount: 100000,
-        matchRequirement: 'Zero matching requirement (100% direct grant disbursement)',
-        purpose: 'Incentive payments for compost application, multi-species cover cropping, biochar soil integration, and hedgerow planting.',
-        eligibilityCriteria: 'California agricultural operations with soil carbon sequestration management commitments.',
-        implementationSteps: [
-          'Use the CDFA COMET-Planner tool to quantify estimated greenhouse gas reductions on the parcel.',
-          'Submit project work plan through CDFA electronic portal.',
-          'Execute agreement and implement practices; submit annual soil carbon lab tests for grant payouts.'
-        ],
-        applicationWindow: 'Annual winter/spring solicitation',
-        officialUrl: 'https://www.cdfa.ca.gov/oefi/healthysoils/'
-      });
-      break;
-
-    case 'TX':
-      grants.push({
-        id: `grant-state-tx-yfg-${Math.round(acreage)}`,
-        name: 'Texas Department of Agriculture Young Farmer Grant (YFG)',
-        agency: 'Texas Department of Agriculture (TDA) & Texas Ag Finance Authority (TAFA)',
-        grantType: 'New & Beginning Farmer',
-        maxFundingAmount: 20000,
-        matchRequirement: '1:1 dollar-for-dollar cash match',
-        purpose: 'Capital grants for agricultural production facilities, specialized harvesting machinery, and high-margin direct-to-consumer processing.',
-        eligibilityCriteria: 'Texas agricultural producers between 18 and 45 years of age with operational control of the parcel.',
-        implementationSteps: [
-          'Draft business narrative emphasizing commercial viability and market gap fulfillment in Texas.',
-          'Provide verified bank statement confirming 1:1 matching cash availability.',
-          'Submit via TDA online grants portal during biannual spring or fall rounds.'
-        ],
-        applicationWindow: 'Biannual rounds (March and October deadlines)',
-        officialUrl: 'https://www.texasagriculture.gov/Grants-Services/Young-Farmer-Grant'
-      });
-      break;
-
-    case 'WA':
-      grants.push({
-        id: `grant-state-wa-scbg-${Math.round(acreage)}`,
-        name: 'Washington WSDA Specialty Crop & Irrigation Efficiency Grant',
-        agency: 'Washington State Department of Agriculture (WSDA)',
-        grantType: 'State Preservation',
-        maxFundingAmount: 150000,
-        matchRequirement: '25% applicant cost share',
-        purpose: 'Cold storage modernization, automated frost protection systems, and organic certification cost offsets for berry and specialty orchards.',
-        eligibilityCriteria: 'Washington commercial growers of USDA-defined specialty crops (fruits, vegetables, tree nuts, horticulture).',
-        implementationSteps: [
-          'Submit pre-proposal concept to WSDA Specialty Crop Program coordinator.',
-          'Upon invitation, submit full project proposal including letters of community support.',
-          'Deploy grant funds across project milestones with quarterly performance reports.'
-        ],
-        applicationWindow: 'Annual cycle (January concept deadlines)',
-        officialUrl: 'https://agr.wa.gov/services/grants/specialty-crop-block-grant'
-      });
-      break;
-
-    case 'NC':
-      grants.push({
-        id: `grant-state-nc-adfp-${Math.round(acreage)}`,
-        name: 'North Carolina ADFP Farmland Preservation & Ag Enterprise Grant',
-        agency: 'N.C. Department of Agriculture & Consumer Services (NCDA&CS)',
-        grantType: 'State Preservation',
-        maxFundingAmount: 250000,
-        matchRequirement: 'Cost-share varying from 10% to 30%',
-        purpose: 'Preservation of family agricultural lands, construction of value-added processing hubs, and agritourism educational facilities.',
-        eligibilityCriteria: 'Landowners with qualifying county voluntary agricultural district (VAD) status or eligible farm enterprises.',
-        implementationSteps: [
-          'Confirm parcel participation or eligibility for county Voluntary Ag District (VAD).',
-          'Partner with local soil and water conservation district on the application proposal.',
-          'Submit grant package to ADFP Advisory Committee for review.'
-        ],
-        applicationWindow: 'Annual fall solicitation (typically October - December)',
-        officialUrl: 'https://www.ncadfp.org/'
-      });
-      break;
-
-    case 'AZ':
-      grants.push({
-        id: `grant-state-az-water-${Math.round(acreage)}`,
-        name: 'Arizona Department of Agriculture Ag-Water Efficiency Grant',
-        agency: 'Arizona Department of Agriculture (AZDA)',
-        grantType: 'State Preservation',
-        maxFundingAmount: 150000,
-        matchRequirement: '50% cost-share reimbursement',
-        purpose: 'Subsurface drip conversion, laser land leveling, and smart automated soil hydration telemetry in arid desert microclimates.',
-        eligibilityCriteria: 'Commercial agricultural landholders with grandfathered groundwater irrigation rights or surface canal allotments.',
-        implementationSteps: [
-          'Provide irrigation district water certificate and parcel acreage verification.',
-          'Submit engineering blueprint of proposed drip or precision conversion.',
-          'Complete installation and submit flow-meter efficiency audit for grant payout.'
-        ],
-        applicationWindow: 'Biannual grant windows (Spring and Fall)',
-        officialUrl: 'https://agriculture.az.gov/grants'
-      });
-      break;
-
-    case 'PA':
-      grants.push({
-        id: `grant-state-pa-first-${Math.round(acreage)}`,
-        name: 'Pennsylvania First Industries Ag Excellence & Processing Grant',
-        agency: 'Pennsylvania Commonwealth Financing Authority (CFA) & Dept of Agriculture',
-        grantType: 'State Preservation',
-        maxFundingAmount: 200000,
-        matchRequirement: '50% non-state matching funds',
-        purpose: 'Construction of on-farm commercial processing kitchens, grain cleaning silos, cold storage, and heritage agro-enterprises.',
-        eligibilityCriteria: 'Pennsylvania agricultural producers, processors, and farm cooperatives.',
-        implementationSteps: [
-          'Coordinate with local County Industrial Development Authority or economic development agency.',
-          'Submit CFA Single Application for Assistance online with business financial statements.',
-          'Execute board approval and receive reimbursement disbursements against approved invoices.'
-        ],
-        applicationWindow: 'Continuous quarterly review cycles',
-        officialUrl: 'https://dced.pa.gov/programs/first-industries-fund-fif/'
-      });
-      break;
-
-    default:
-      grants.push({
-        id: `grant-state-generic-${state.toLowerCase()}-${Math.round(acreage)}`,
-        name: `${state} Ag Enterprise & Farmland Sustainability Grant`,
-        agency: `${state} Department of Agriculture`,
-        grantType: 'State Preservation',
-        maxFundingAmount: 100000,
-        matchRequirement: '30% applicant cost share',
-        purpose: 'Modernization of agricultural production infrastructure, agritourism facilities, and farmstead renewable microgrids.',
-        eligibilityCriteria: 'State-certified agricultural producers with demonstrable rural economic impact.',
-        implementationSteps: [
-          'Register with state department of agriculture vendor directory.',
-          'Submit project proposal with contractor cost estimates.',
-          'Execute state grant agreement and submit inspection milestones.'
-        ],
-        applicationWindow: 'Annual state budget fiscal cycle',
-        officialUrl: 'https://www.usda.gov/'
-      });
-      break;
   }
 
   return grants;
 }
 
 /**
- * Generates 100 high-quality, realistic distressed investment properties
+ * Generates exactly 100 100% Hawaii-only MLS & investment properties
+ * across Oahu, Hawaii Island, Maui, Kauai, Molokai, and Lanai.
  */
 export function generate100Properties(): InvestmentProperty[] {
-  // Ensure initial properties have full grant assignments
   const properties: InvestmentProperty[] = INITIAL_PROPERTIES.map((p) => ({
     ...p,
     eligibleLandGrants:
       p.eligibleLandGrants && p.eligibleLandGrants.length > 0
         ? p.eligibleLandGrants
         : getEligibleLandGrantsForProperty(
-            p.state,
+            'HI',
             p.acreage,
             p.businessIdeas[0]?.category || 'High-Value Food Production',
-            p.businessIdeas[0]?.name || 'Ag Venture',
+            p.businessIdeas[0]?.name || 'Hawaii Agro-Venture',
             p.soil.nrcsSoilSurveyRating
           )
   }));
 
   const targetCount = 100;
-  let idCounter = 101;
+  let seq = 1;
 
   while (properties.length < targetCount) {
-    const regionIdx = (properties.length) % REGIONAL_ARCHETYPES.length;
-    const region = REGIONAL_ARCHETYPES[regionIdx];
+    const idx = properties.length;
+    // Weight distribution similar to HiCentral / Hawaii real estate market:
+    // Oahu ~42%, Hawaii Island ~24%, Maui ~18%, Kauai ~11%, Molokai/Lanai ~5%
+    const districtWeights = [0, 0, 1, 2, 2, 3, 3, 4, 0, 5];
+    const districtIdx = districtWeights[idx % districtWeights.length];
+    const district = HAWAII_DISTRICTS[districtIdx];
 
-    const county = region.counties[(properties.length * 3) % region.counties.length];
-    const city = region.cities[(properties.length * 5) % region.cities.length];
-    const soil = region.soilSeriesList[properties.length % region.soilSeriesList.length];
-    const distress = region.distressTypes[(properties.length * 7) % region.distressTypes.length];
-    const zoning = region.zoningArchetypes[0];
-    const topBiz = region.businessArchetypes[properties.length % region.businessArchetypes.length];
-    const imgUrl = region.imageUrls[properties.length % region.imageUrls.length];
+    const isLanai = district.island === 'Molokai' && seq % 3 === 0;
+    const island: HawaiiIsland = isLanai ? 'Lanai' : district.island;
+    const city = isLanai ? 'Lanai City' : district.cities[(idx * 3 + seq) % district.cities.length];
+    const neighborhood = isLanai
+      ? 'Lanai City'
+      : district.neighborhoods[(idx * 2 + seq) % district.neighborhoods.length];
+    const street = district.streets[(idx + seq * 2) % district.streets.length];
+    const zipCode = isLanai ? '96763' : district.zipCodes[(idx + seq) % district.zipCodes.length];
 
-    // Acreage between 5 and 85 acres
-    const acreage = Number((5 + ((properties.length * 7.3) % 80)).toFixed(1));
+    // Determine MLS Category (Single-Family, Condo/Townhouse, Vacant & Ag Land, Multi-Family)
+    let mlsCategory: MlsPropertyCategory = 'Single-Family';
+    if (district.island === 'Oahu' && districtIdx === 0 && seq % 3 === 0) {
+      mlsCategory = 'Condo / Townhouse';
+    } else if ((district.island === 'Maui' || district.island === 'Hawaii Island' || district.island === 'Kauai') && seq % 5 === 0) {
+      mlsCategory = 'Condo / Townhouse';
+    } else if (seq % 2 === 0) {
+      mlsCategory = 'Vacant & Ag Land';
+    } else if (seq % 11 === 0) {
+      mlsCategory = 'Multi-Family';
+    }
 
-    // Pricing based on acreage & region
-    const basePricePerAcre = region.state === 'HI' ? 38000 : region.state === 'CA' ? 32000 : region.state === 'FL' ? 26000 : 16000;
-    const askingPrice = Math.round((acreage * basePricePerAcre * (0.55 + ((properties.length % 5) * 0.08))) / 1000) * 1000;
-    const discountPercent = Number((32 + ((properties.length * 3.7) % 24)).toFixed(1));
-    const arv = Math.round(askingPrice / (1 - discountPercent / 100));
-    const delinquentTax = Math.round(askingPrice * (0.015 + ((properties.length % 4) * 0.008)));
-    const clearingCost = Math.round(delinquentTax + 3200);
-    const rehab = Math.round(askingPrice * 0.08);
-    const noi = topBiz.noi;
-    const capRate = Number(((noi / (askingPrice + clearingCost + rehab)) * 100).toFixed(1));
-    const irr = Number((capRate + 12.5).toFixed(1));
-    const coc = Number((capRate * 1.15).toFixed(1));
+    const isCondo = mlsCategory === 'Condo / Townhouse';
+    const isLand = mlsCategory === 'Vacant & Ag Land';
 
-    const crops: FoodCropSuitability[] = region.cropArchetypes.map((crop, cIdx) => ({
-      cropName: crop.name,
-      scientificFamily: crop.family,
-      suitabilityScore: Math.min(99, 88 + ((cIdx + properties.length) % 11)),
-      harvestWindow: (cIdx % 2 === 0) ? 'July - October' : 'November - March',
-      estYieldPerAcre: crop.yield,
-      estGrossRevenuePerAcre: crop.rev,
-      waterRequirement: crop.water,
-      soilPhPreference: crop.ph,
-      soilTextureFit: soil.texture,
-      marketDemandRating: (cIdx % 2 === 0) ? 'High Niche / Premium' : 'Regional Direct-to-Consumer',
-      agronomicNotes: crop.notes
+    // Authentic Hawaii Fee Simple vs Leasehold (roughly 84% Fee Simple, 16% Leasehold, mostly Oahu/Maui condos)
+    const tenure: LandTenure =
+      (isCondo && seq % 3 === 0) || (!isCondo && seq % 14 === 0) ? 'Leasehold' : 'Fee Simple';
+
+    const distressType = district.distressTypes[(idx + seq) % district.distressTypes.length];
+    const isAuction = distressType.includes('Auction') || distressType.includes('Sale') || distressType.includes('Lien');
+
+    const mlsStatus: MlsListingStatus = isAuction
+      ? 'Auction'
+      : seq % 4 === 0
+      ? 'Open House'
+      : seq % 9 === 0
+      ? 'In Escrow'
+      : 'Active';
+
+    const openHouse =
+      mlsStatus === 'Open House'
+        ? seq % 2 === 0
+          ? 'Sun 2:00 PM - 5:00 PM'
+          : 'Sat 1:00 PM - 4:00 PM'
+        : undefined;
+
+    // Realistic Hawaii coordinates within island bounds
+    const latFrac = ((idx * 37 + seq * 13) % 100) / 100;
+    const lngFrac = ((idx * 53 + seq * 17) % 100) / 100;
+    const lat = isLanai
+      ? Number((20.80 + latFrac * 0.08).toFixed(4))
+      : Number((district.latRange[0] + latFrac * (district.latRange[1] - district.latRange[0])).toFixed(4));
+    const lng = isLanai
+      ? Number((-156.97 + lngFrac * 0.09).toFixed(4))
+      : Number((district.lngRange[0] + lngFrac * (district.lngRange[1] - district.lngRange[0])).toFixed(4));
+
+    const acreage = isCondo
+      ? Number((0.04 + (seq % 6) * 0.01).toFixed(2))
+      : isLand
+      ? Number((2.5 + ((idx * 7 + seq * 3) % 32) * 0.85).toFixed(1))
+      : Number((0.18 + ((idx + seq) % 12) * 0.22).toFixed(2));
+
+    const bedrooms = isLand ? (seq % 3 === 0 ? 2 : 0) : isCondo ? 1 + (seq % 3) : 3 + (seq % 3);
+    const bathrooms = isLand ? (bedrooms > 0 ? 1.5 : 0) : isCondo ? 1 + (seq % 2) : 2 + (seq % 3) * 0.5;
+    const interiorSqFt = isLand
+      ? bedrooms > 0
+        ? 1180 + (seq % 6) * 140
+        : 0
+      : isCondo
+      ? 680 + (seq % 9) * 145
+      : 1650 + (seq % 10) * 230;
+
+    // Realistic Hawaii pricing by island, category, and tenure
+    let basePrice = 895000;
+    if (isCondo) {
+      basePrice = tenure === 'Leasehold' ? 325000 + (seq % 7) * 45000 : 615000 + (seq % 9) * 115000;
+    } else if (isLand) {
+      basePrice =
+        island === 'Oahu'
+          ? 645000 + (seq % 8) * 110000
+          : island === 'Maui' || island === 'Kauai'
+          ? 585000 + (seq % 8) * 115000
+          : 315000 + (seq % 9) * 85000;
+    } else {
+      basePrice =
+        island === 'Oahu'
+          ? 985000 + (seq % 8) * 140000
+          : island === 'Maui' || island === 'Kauai'
+          ? 940000 + (seq % 8) * 135000
+          : 675000 + (seq % 8) * 110000;
+    }
+
+    // Apply distress basis discount if distressed
+    const distressDiscountFactor = distressType === 'Active MLS Listing' ? 0.92 : 0.68 + (seq % 5) * 0.04;
+    const askingPrice = Math.round((basePrice * distressDiscountFactor) / 5000) * 5000;
+    const estimatedARV = Math.round((basePrice * (1.12 + (seq % 4) * 0.05)) / 5000) * 5000;
+
+    const soilPick = district.soilSeriesList[(idx + seq) % district.soilSeriesList.length];
+    const zoningPick = district.zoningArchetypes[(idx + seq) % district.zoningArchetypes.length];
+    const bizPick = district.businessArchetypes[(idx + seq) % district.businessArchetypes.length];
+
+    const mlsNumber = `2026${String(10400 + idx * 47 + seq * 3).slice(0, 5)}`;
+    const tmkSec = `${1 + (seq % 9)}`;
+    const tmkPlat = String(10 + ((idx * 3 + seq) % 88)).padStart(3, '0');
+    const tmkParcel = String(1 + ((idx + seq * 5) % 95)).padStart(3, '0');
+    const tmkNumber = `${district.tmkPrefix}-${tmkSec}-${tmkPlat}-${tmkParcel}`;
+
+    const buildingName = isCondo
+      ? district.condoBuildings[(idx + seq) % district.condoBuildings.length]
+      : undefined;
+
+    const streetNumber = `${100 + ((idx * 83 + seq * 19) % 8800)}`;
+    const address = isCondo
+      ? `${streetNumber} ${street} #${300 + ((idx * 17 + seq * 11) % 2400)}`
+      : `${streetNumber} ${street}`;
+
+    const title = isCondo
+      ? `${buildingName} #${300 + ((idx * 17 + seq * 11) % 2400)} — ${neighborhood}`
+      : isLand
+      ? `${acreage} AC ${neighborhood} ${island} ${distressType === 'Active MLS Listing' ? 'Ag Estate' : distressType.split(' ')[0] + ' Parcel'}`
+      : `${neighborhood} ${tenure} Island Residence — ${city}`;
+
+    const delinquentTaxes = isAuction ? Math.round(askingPrice * 0.018) : 0;
+    const clearingCosts = delinquentTaxes + (isAuction ? 4500 : 3500);
+    const rehabCapEx = isCondo ? Math.round(askingPrice * 0.04) : Math.round(askingPrice * 0.09);
+    const totalBasis = askingPrice + clearingCosts + rehabCapEx;
+    const annualNOI = Math.round(
+      Math.max(
+        askingPrice * 0.065,
+        (isLand ? bizPick.noi * 0.72 : askingPrice * 0.085) + (seq % 5) * 4200
+      )
+    );
+    const capRate = Number(((annualNOI / Math.max(1, totalBasis)) * 100).toFixed(1));
+    const discountPct = Number((((estimatedARV - totalBasis) / Math.max(1, estimatedARV)) * 100).toFixed(1));
+
+    const imageKey: HawaiiImageKey = isCondo
+      ? 'honolulu-condo'
+      : island === 'Oahu'
+      ? 'oahu-estate'
+      : island === 'Maui' || island === 'Lanai'
+      ? 'maui-estate'
+      : island === 'Hawaii Island'
+      ? 'kona-farm'
+      : 'kauai-home';
+
+    const suitableCrops = district.cropArchetypes.map((c, cIdx) => ({
+      cropName: c.name,
+      scientificFamily: c.family,
+      suitabilityScore: Math.min(99, 89 + ((idx + cIdx * 3) % 10)),
+      harvestWindow: cIdx === 0 ? 'Year-Round / Peak Summer' : 'Spring - Autumn',
+      estYieldPerAcre: c.yield,
+      estGrossRevenuePerAcre: c.rev,
+      waterRequirement: c.water,
+      soilPhPreference: c.ph,
+      soilTextureFit: soilPick.texture,
+      marketDemandRating: (cIdx === 0 ? 'High Niche / Premium' : 'Regional Direct-to-Consumer') as 'High Niche / Premium' | 'Regional Direct-to-Consumer',
+      agronomicNotes: c.notes
     }));
 
     const businessIdeas: BusinessOpportunity[] = [
       {
-        id: `biz-${idCounter}-1`,
-        name: topBiz.name,
-        category: topBiz.category,
-        startupCapex: topBiz.capex,
-        estAnnualRevenue: Math.round(topBiz.noi * 1.6),
-        estAnnualNOI: topBiz.noi,
-        paybackPeriodYears: Number((topBiz.capex / topBiz.noi).toFixed(1)),
-        roiPercentage: Number(((topBiz.noi / topBiz.capex) * 100).toFixed(1)),
-        whyUniqueToArea: topBiz.why,
-        keyRegulatoryHurdle: topBiz.hurdle,
+        id: `biz-hi-${idx}-1`,
+        name: bizPick.name,
+        category: bizPick.category,
+        startupCapex: bizPick.capex,
+        estAnnualRevenue: Math.round(bizPick.noi * 1.85),
+        estAnnualNOI: bizPick.noi,
+        paybackPeriodYears: Number((bizPick.capex / Math.max(1, bizPick.noi)).toFixed(1)),
+        roiPercentage: Number(((bizPick.noi / Math.max(1, bizPick.capex)) * 100).toFixed(1)),
+        whyUniqueToArea: bizPick.why,
+        keyRegulatoryHurdle: bizPick.hurdle,
         citations: [
           {
-            title: topBiz.citeTitle,
-            url: 'https://www.usda.gov/',
+            title: bizPick.citeTitle,
+            url: 'https://hdoa.hawaii.gov/',
             sourceType: 'Government / USDA',
-            excerpt: 'Documented strong commercial ROI for diversified agro-ventures in this regional corridor.'
+            excerpt: `Regional Hawaii data supporting high-margin ${bizPick.category.toLowerCase()} yields in ${neighborhood}, ${island}.`
           }
         ]
       }
     ];
 
-    const liens: LienRecord[] = [
-      {
-        lienType: 'County Ad Valorem Tax',
-        claimant: `${county} Tax Collector`,
-        amount: delinquentTax,
-        priority: 'Super-Priority',
-        status: 'Survives Foreclosure',
-        notes: 'Secured delinquent property tax arrears'
-      }
-    ];
+    const liens = isAuction
+      ? [
+          {
+            lienType: 'County Ad Valorem Tax' as const,
+            claimant: `${district.county} Real Property Tax Division`,
+            amount: delinquentTaxes,
+            priority: 'Super-Priority' as const,
+            status: 'Survives Foreclosure' as const,
+            notes: `Delinquent Hawaii county tax balance on TMK ${tmkNumber}`
+          },
+          {
+            lienType: '1st Mortgage / Deed of Trust' as const,
+            claimant: 'Pacific Island Mortgage Trust',
+            amount: Math.round(askingPrice * 0.85),
+            priority: 'Senior' as const,
+            status: 'Extinguished at Sale' as const,
+            notes: 'Senior foreclosing encumbrance cleared upon Hawaii Circuit Court confirmation'
+          }
+        ]
+      : [];
 
-    if (distress.includes('Foreclosure') || distress.includes('Sheriff')) {
-      liens.push({
-        lienType: '1st Mortgage / Deed of Trust',
-        claimant: 'Regional Farm Credit Bank',
-        amount: Math.round(askingPrice * 1.1),
-        priority: 'Senior',
-        status: 'Extinguished at Sale',
-        notes: 'Foreclosing deed holder triggering liquidation'
-      });
-    }
-
-    const propNumber = properties.length + 1;
-    const title = `${acreage} AC ${city} ${region.state === 'FL' || region.state === 'HI' ? 'Tropical' : 'Prime'} ${distress.split(' ')[0]} Investment Parcel`;
-
-    properties.push({
-      id: `prop-gen-${idCounter}`,
+    const prop: InvestmentProperty = {
+      id: `hi-${island.toLowerCase().replace(/\s+/g, '')}-${String(idx + 1).padStart(3, '0')}`,
       title,
-      address: `${100 + idCounter * 12} ${city} Highway ${70 + (idCounter % 50)}`,
+      address,
       city,
-      county,
-      state: region.state,
-      zipCode: `${30000 + (idCounter * 71) % 60000}`,
-      coordinates: {
-        lat: Number((25.0 + (idCounter * 1.37) % 23.0).toFixed(4)),
-        lng: Number((-122.0 + (idCounter * 2.11) % 45.0).toFixed(4))
-      },
-      parcelIdAPN: `${Math.floor(100000 + (idCounter * 8321) % 899999)}-${Math.floor(1000 + (idCounter * 491) % 8999)}`,
+      county: district.county,
+      state: 'HI',
+      zipCode,
+      island,
+      neighborhood,
+      mlsNumber,
+      tmkNumber,
+      tenure,
+      mlsStatus,
+      mlsCategory,
+      bedrooms,
+      bathrooms,
+      interiorSqFt,
+      buildingName,
+      monthlyMaintenanceFee: isCondo ? 680 + (seq % 8) * 115 : mlsCategory === 'Single-Family' && seq % 4 === 0 ? 185 : 0,
+      openHouse,
+      viewType: district.views[(idx + seq) % district.views.length],
+      daysOnMarket: 2 + ((idx * 7 + seq * 3) % 58),
+      listingBrokerage: district.brokerages[(idx + seq) % district.brokerages.length],
+      listingAgent: district.agents[(idx + seq) % district.agents.length],
+      imageKey,
+      coordinates: { lat, lng },
+      parcelIdAPN: tmkNumber,
       acreage,
-      distressType: distress,
-      auctionDate: `2026-11-${10 + (idCounter % 20)} 10:00 AM`,
-      isRedemptionPeriodActive: distress.includes('Tax') || distress.includes('Foreclosure'),
-      propertyType: (region.state === 'FL' || region.state === 'HI') ? 'Specialty Orchard / Vineyard' : (acreage > 30 ? 'Agricultural Land' : 'Mixed-Use Commercial & Ag'),
-      currentCondition: (idCounter % 3 === 0) ? 'Distressed Structures' : 'Vacant Land',
-      imageUrl: imgUrl,
-      summaryPitch: `Exceptional ${acreage}-acre opportunity in ${county}, ${region.state}. Features ${soil.name} with ${soil.drainage} profile. Substantial ${discountPercent}% basis discount below appraised market value with strong ${topBiz.category} revenue potential.`,
-      tags: [region.state, county, distress, soil.name.split(' ')[0], 'High Yield'],
+      distressType,
+      auctionDate: isAuction
+        ? `2026-12-${String(10 + (seq % 18)).padStart(2, '0')} 12:00 PM HST`
+        : undefined,
+      auctionVenue: isAuction ? `${district.county} Circuit Court Steps, Hawaii` : undefined,
+      isRedemptionPeriodActive: distressType === 'Tax Deed Sale' || distressType === 'Tax Lien Certificate',
+      propertyType: isCondo
+        ? 'Oceanview Condominium'
+        : isLand
+        ? 'Agricultural Land'
+        : 'Single-Family Residence',
+      currentCondition: isCondo
+        ? 'Turnkey Residence'
+        : isLand
+        ? 'Operational Farm Needs Capital'
+        : 'Updated Island Estate',
+      imageUrl: imageKey,
+      summaryPitch: `${tenure} ${mlsCategory.toLowerCase()} in ${neighborhood}, ${island} (${district.county}). Features ${district.views[(idx + seq) % district.views.length].toLowerCase()} views, ${soilPick.name} volcanic terrain, and strong Hawaii rental and specialty ag upside.`,
       soil: {
-        soilSeries: soil.name,
-        usdaTaxonomy: soil.taxonomy,
-        textureDescription: soil.texture,
-        phRange: soil.ph,
-        organicMatterPercentage: Number((2.5 + ((idCounter % 5) * 0.6)).toFixed(1)),
-        drainageClass: soil.drainage,
-        hardinessZone: soil.zone,
-        frostFreeDays: soil.zone.startsWith('1') ? 340 : 220,
-        annualRainfallInches: soil.rainfall,
+        soilSeries: soilPick.name,
+        usdaTaxonomy: soilPick.taxonomy,
+        textureDescription: soilPick.texture,
+        phRange: soilPick.ph,
+        organicMatterPercentage: Number((3.8 + (seq % 5) * 0.9).toFixed(1)),
+        drainageClass: soilPick.drainage,
+        hardinessZone: soilPick.zone,
+        frostFreeDays: 365,
+        annualRainfallInches: soilPick.rainfall,
         waterRightsIncluded: true,
-        waterTableDepthFt: '8 - 14 ft',
-        nrcsSoilSurveyRating: soil.rating
+        waterTableDepthFt:
+          island === 'Oahu'
+            ? 'Honolulu Board of Water Supply / Ag Ditch'
+            : `${district.county} Water Dept. / Catchment`,
+        nrcsSoilSurveyRating: soilPick.rating
       },
-      suitableCrops: crops,
+      suitableCrops,
       zoning: {
-        code: zoning.code,
-        title: zoning.title,
-        jurisdiction: `${county} Planning & Development`,
-        permittedUses: zoning.permitted,
-        conditionalUses: zoning.conditional,
-        prohibitedUses: ['Heavy toxic manufacturing', 'High-density unsewered subdivision'],
-        setbacks: { frontFt: 40, sideFt: 25, rearFt: 35 },
-        maxBuildingHeightFt: 40,
-        maxLotCoveragePercent: 25,
-        minimumLotSizeAcres: 5.0,
-        overlayDistricts: ['Regional Watershed Management District'],
-        agRollbackTaxRisk: region.state === 'TX'
+        code: zoningPick.code,
+        title: zoningPick.title,
+        jurisdiction: `${district.county} Planning Department`,
+        permittedUses: zoningPick.permitted,
+        conditionalUses: zoningPick.conditional,
+        prohibitedUses: ['Unpermitted transient rentals outside resort zones', 'Heavy industrial'],
+        setbacks: { frontFt: 20, sideFt: 10, rearFt: 15 },
+        maxBuildingHeightFt: isCondo ? 350 : 30,
+        maxLotCoveragePercent: isCondo ? 75 : 35,
+        minimumLotSizeAcres: isLand ? 5.0 : 0.15,
+        overlayDistricts: [`${island} Sustainable Community Plan`, 'Hawaii Coastal Zone Management'],
+        agRollbackTaxRisk: isLand,
+        ordinanceRefUrl: 'https://planning.hawaii.gov/'
       },
       liens,
       businessIdeas,
       eligibleLandGrants: getEligibleLandGrantsForProperty(
-        region.state,
+        'HI',
         acreage,
-        topBiz.category,
-        topBiz.name,
-        soil.rating
+        bizPick.category,
+        bizPick.name,
+        soilPick.rating
       ),
       financials: {
         askingOrOpeningBid: askingPrice,
-        estimatedARV: arv,
-        taxAssessedValue: Math.round(askingPrice * 0.9),
-        delinquentTaxesTotal: delinquentTax,
+        estimatedARV,
+        taxAssessedValue: Math.round(askingPrice * 0.96),
+        delinquentTaxesTotal: delinquentTaxes,
         juniorLiensTotal: 0,
-        estimatedClearingCosts: clearingCost,
-        estimatedCapExRehab: rehab,
-        holdingCostsAnnual: Math.round(askingPrice * 0.02),
-        redemptionPeriodMonths: distress.includes('Tax') ? 12 : 6,
-        statutoryRedemptionInterestRate: 18,
-        grossRentalPotentialAnnual: Math.round(noi * 1.3),
-        netOperatingIncomeProjected: noi,
+        estimatedClearingCosts: clearingCosts,
+        estimatedCapExRehab: rehabCapEx,
+        holdingCostsAnnual: Math.round(askingPrice * 0.011),
+        redemptionPeriodMonths: distressType.includes('Tax') ? 12 : 0,
+        statutoryRedemptionInterestRate: distressType.includes('Tax') ? 12 : undefined,
+        grossRentalPotentialAnnual: Math.round(annualNOI * 1.28),
+        netOperatingIncomeProjected: annualNOI,
         capRate,
-        cashOnCashReturn: coc,
-        irr5Year: irr,
-        lienToValueRatio: Number((delinquentTax / arv).toFixed(2)),
-        equitySpreadDiscount: discountPercent
-      }
-    });
+        cashOnCashReturn: Number((capRate * 1.22).toFixed(1)),
+        irr5Year: Number((capRate + 9.5).toFixed(1)),
+        lienToValueRatio: Number((delinquentTaxes / Math.max(1, estimatedARV)).toFixed(2)),
+        equitySpreadDiscount: Math.max(8.5, discountPct)
+      },
+      tags: [island, neighborhood, tenure, mlsCategory, distressType === 'Active MLS Listing' ? 'MLS Active' : distressType]
+    };
 
-    idCounter++;
+    properties.push(prop);
+    seq++;
   }
 
   return properties;
